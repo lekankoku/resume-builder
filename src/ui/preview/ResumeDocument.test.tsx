@@ -88,4 +88,18 @@ describe('ResumeDocument in German', () => {
     // Then
     expect(screen.getByText('März 2021 – heute')).toBeVisible();
   });
+
+  it('shows the employment type and a native language level in German', () => {
+    // Given
+    const resume = aResume();
+    resume.experiences[0].employmentType = 'Full-time';
+    resume.languages[0].level = 'Native';
+
+    // When
+    render(<ResumeDocument resume={resume} language="de" />);
+
+    // Then
+    expect(screen.getByText('Vollzeit')).toBeVisible();
+    expect(screen.getByText('Muttersprache')).toBeVisible();
+  });
 });

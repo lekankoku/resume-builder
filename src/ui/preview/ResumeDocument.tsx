@@ -1,7 +1,7 @@
 import React from 'react';
 import { Flag, Github, Globe, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
 import { cleanPhone, cleanUrl, displayUrl } from '../../domain/resume/contactFormat';
-import { DOCUMENT_LABELS, DocumentLanguage, localizePeriod } from '../../domain/resume/documentLanguage';
+import { DOCUMENT_LABELS, DocumentLanguage, localizePeriod, localizeValue } from '../../domain/resume/documentLanguage';
 import { Resume } from '../../domain/resume/Resume';
 import { sidebarBullets, sidebarTechStack } from '../../domain/resume/sidebar';
 
@@ -32,7 +32,7 @@ const ResumeDocument: React.FC<Props> = ({ resume, language = 'en' }: Props) => 
               {exp.employmentType && (
                 <>
                   <span className="text-slate-200">|</span>
-                  <span className="text-[10px] uppercase font-mono text-slate-400 font-bold">{exp.employmentType}</span>
+                  <span className="text-[10px] uppercase font-mono text-slate-400 font-bold">{localizeValue(exp.employmentType, language)}</span>
                 </>
               )}
             </div>
@@ -249,7 +249,7 @@ const ResumeDocument: React.FC<Props> = ({ resume, language = 'en' }: Props) => 
               {resume.languages.map((lang, idx) => (
                 <div key={idx} className="flex justify-between items-center">
                   <span className="font-bold text-slate-900">{lang.name}</span>
-                  <span>{lang.level}</span>
+                  <span>{localizeValue(lang.level, language)}</span>
                 </div>
               ))}
             </div>

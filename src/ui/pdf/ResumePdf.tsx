@@ -1,7 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { Document, Image, Link, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { cleanPhone, cleanUrl, displayUrl } from '../../domain/resume/contactFormat';
-import { DOCUMENT_LABELS, DocumentLanguage, localizePeriod } from '../../domain/resume/documentLanguage';
+import { DOCUMENT_LABELS, DocumentLanguage, localizePeriod, localizeValue } from '../../domain/resume/documentLanguage';
 import { resumeDocumentTitle } from '../../domain/resume/documentTitle';
 import { Resume } from '../../domain/resume/Resume';
 import { sidebarBullets, sidebarTechStack } from '../../domain/resume/sidebar';
@@ -210,7 +210,7 @@ const ResumePages: React.FC<Required<Omit<Props, 'density'>>> = ({ resume, targe
               <Text style={styles.company}>
                 {exp.company}
                 {exp.location ? <Text style={styles.location}>{`  |  ${exp.location}`}</Text> : null}
-                {exp.employmentType ? <Text style={styles.location}>{`  |  ${exp.employmentType}`}</Text> : null}
+                {exp.employmentType ? <Text style={styles.location}>{`  |  ${localizeValue(exp.employmentType, language)}`}</Text> : null}
               </Text>
               {exp.earlierPositions.map((position, pi) => (
                 <View key={pi} style={styles.row}>
@@ -359,7 +359,7 @@ const ResumePages: React.FC<Required<Omit<Props, 'density'>>> = ({ resume, targe
               {resume.languages.map((lang, i) => (
                 <View key={i} style={styles.language} wrap={false}>
                   <Text style={styles.languageName}>{lang.name}</Text>
-                  <Text style={styles.languageLevel}>{lang.level}</Text>
+                  <Text style={styles.languageLevel}>{localizeValue(lang.level, language)}</Text>
                 </View>
               ))}
             </SideSection>

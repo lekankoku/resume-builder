@@ -81,6 +81,11 @@ const PERIOD_WORDS = new RegExp(`\\b(${[...MONTHS, PRESENT].join('|')})\\b`, 'g'
 export const localizePeriod = (period: string, language: DocumentLanguage): string =>
   language === 'de' ? period.replace(PERIOD_WORDS, germanWord) : period;
 
+const GERMAN_VALUES: Record<string, string> = { 'Full-time': 'Vollzeit', 'Part-time': 'Teilzeit', Native: 'Muttersprache' };
+
+export const localizeValue = (value: string, language: DocumentLanguage): string =>
+  language === 'de' ? (GERMAN_VALUES[value] ?? value) : value;
+
 const LETTER_DATE = new RegExp(`^(${MONTHS.join('|')}) (\\d{1,2}), (\\d{4})$`);
 
 export const localizeLetterDate = (date: string, language: DocumentLanguage): string => {
