@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Env, handleApi } from './api';
 import { costOf } from './generation';
 import { SUGGESTIONS_SCHEMA, suggestionsInstructions } from './prompts/suggestions';
+import { TRANSLATION_SCHEMA, translationInstructions } from './prompts/translation';
 
 const sqliteD1 = (): D1Database => {
   const db = new DatabaseSync(':memory:');
@@ -310,6 +311,56 @@ describe('CV generation', () => {
       // Then
       expect(response.status).toBe(502);
       expect(await response.json()).toEqual({ error });
+    });
+  });
+
+  describe('POST /api/cv/translate', () => {
+    it('translates the texts into the document language and records the call', async () => {
+      // Given
+      const texts = [crypto.randomUUID(), crypto.randomUUID()];
+      const translated = [crypto.randomUUID(), crypto.randomUUID()];
+      const fetchFn = vi.fn(async () => anOpenAiResponse({ texts: translated }));
+
+      // When
+      const response = await post('/api/cv/translate', env, fetchFn, { company: job.company, role: job.role, texts, language: 'de' });
+
+      // Then
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ texts: translated, usage: expect.objectContaining({ costUsd: 0.153 }) });
+      const [sent] = sentBodies(fetchFn);
+      expect(sent.instructions).toBe(translationInstructions('de'));
+      expect(sent.text.format).toEqual({ type: 'json_schema', name: 'cv_translation', strict: true, schema: TRANSLATION_SCHEMA });
+      expect(sent.input[0].content[0].text).toBe(`<texts>\n${JSON.stringify(texts)}\n</texts>`);
+      expect(await purposes(env)).toEqual(['translation']);
+    });
+
+    it('fails when the translation does not return one text for each text sent', async () => {
+      // Given
+      const fetchFn = vi.fn(async () => anOpenAiResponse({ texts: [crypto.randomUUID()] }));
+
+      // When
+      const response = await post('/api/cv/translate', env, fetchFn, { texts: [crypto.randomUUID(), crypto.randomUUID()], language: 'de' });
+
+      // Then
+      expect(response.status).toBe(502);
+      expect(await response.json()).toEqual({ error: 'Translation returned 1 texts for 2' });
+    });
+
+    it.each([
+      ['an unknown language', { texts: [crypto.randomUUID()], language: crypto.randomUUID() }, 'Unknown document language'],
+      ['no texts', { texts: [], language: 'de' }, 'Send the texts to translate'],
+      ['texts that are not strings', { texts: [1], language: 'de' }, 'Send the texts to translate'],
+    ])('rejects %s without calling the LLM', async (_, body, error) => {
+      // Given
+      const fetchFn = vi.fn();
+
+      // When
+      const response = await post('/api/cv/translate', env, fetchFn, body);
+
+      // Then
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error });
+      expect(fetchFn).not.toHaveBeenCalled();
     });
   });
 

@@ -36,6 +36,7 @@ export interface JobApplication extends ApplicationDetails {
   versions: CvVersion[];
   suggestions?: SuggestionSet | null;
   hasCv: boolean;
+  contentLanguage?: DocumentLanguage;
 }
 
 export interface CvSource {

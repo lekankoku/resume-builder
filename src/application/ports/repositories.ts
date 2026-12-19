@@ -1,6 +1,6 @@
 import { ApplicationDraft } from '../../domain/application/ApplicationDraft';
 import { CandidateFacts } from '../../domain/candidate/CandidateFacts';
-import { UsageReport } from '../../domain/application/cvGeneration';
+import { GenerationUsage, UsageReport } from '../../domain/application/cvGeneration';
 import { SuggestionsResponse } from '../../domain/application/suggestions';
 import { CoverLetter } from '../../domain/coverLetter/CoverLetter';
 import { JobApplication } from '../../domain/application/JobApplication';
@@ -108,8 +108,21 @@ export interface SuggestRequest {
   language: DocumentLanguage;
 }
 
+export interface TranslateRequest {
+  company: string;
+  role: string;
+  texts: string[];
+  language: DocumentLanguage;
+}
+
+export interface TranslateResponse {
+  texts: string[];
+  usage: GenerationUsage;
+}
+
 export interface AiClient {
   suggest(request: SuggestRequest): Promise<SuggestionsResponse>;
+  translate(request: TranslateRequest): Promise<TranslateResponse>;
   usage(): Promise<UsageReport>;
 }
 

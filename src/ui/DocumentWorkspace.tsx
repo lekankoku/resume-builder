@@ -1,9 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
+import { translatableTexts, translateApplication, translationOffer } from '../domain/application/translation';
 import { CoverLetter, updateCoverLetterField } from '../domain/coverLetter/CoverLetter';
+import { LANGUAGE_NAMES } from '../domain/resume/documentLanguage';
 import { Resume } from '../domain/resume/Resume';
 import { applyProfile } from '../domain/resume/resumeOperations';
 import { useApplicationContext } from './applications/ApplicationPage';
+import { buttonClass, primaryButtonClass } from './applications/ApplicationsView';
 import { PreviewWithSuggestions, SuggestionScope } from './applications/SuggestionsPanel';
 import EditorView, { CV_EDITOR_SECTIONS, EditorSection } from './editor/EditorView';
 import { createResumeActions, withRemovalUndo } from './hooks/useResume';
@@ -19,23 +22,69 @@ import { useToast } from './shell/Toast';
 const SidePanel: React.FC<{ scope: SuggestionScope; preview: React.ReactNode; pageCount?: number | null }> = ({ scope, preview, pageCount }) => {
   const { application, actions, ai, jobBank, onRememberAnswers } = useApplicationContext();
   return (
-    <PreviewWithSuggestions
-      scope={scope}
-      preview={preview}
-      job={application}
-      state={{ resume: application.resume, coverLetter: application.coverLetter, suggestions: application.suggestions ?? null }}
-      ai={ai}
-      jobBank={jobBank}
-      jobDescriptionAt={{ label: 'Overview', to: `/applications/${application.id}/overview` }}
-      pageCount={pageCount}
-      onUpdate={(change) =>
-        actions.update(application.id, (a) => ({
-          ...a,
-          ...change({ resume: a.resume, coverLetter: a.coverLetter, suggestions: a.suggestions ?? null }),
-        }))
-      }
-      onRememberAnswers={onRememberAnswers}
-    />
+    <div className="space-y-3">
+      <TranslateBanner />
+      <PreviewWithSuggestions
+        scope={scope}
+        preview={preview}
+        job={application}
+        state={{ resume: application.resume, coverLetter: application.coverLetter, suggestions: application.suggestions ?? null }}
+        ai={ai}
+        jobBank={jobBank}
+        jobDescriptionAt={{ label: 'Overview', to: `/applications/${application.id}/overview` }}
+        pageCount={pageCount}
+        onUpdate={(change) =>
+          actions.update(application.id, (a) => ({
+            ...a,
+            ...change({ resume: a.resume, coverLetter: a.coverLetter, suggestions: a.suggestions ?? null }),
+          }))
+        }
+        onRememberAnswers={onRememberAnswers}
+      />
+    </div>
+  );
+};
+
+export const TranslateBanner: React.FC = () => {
+  const { application, actions, ai, profile } = useApplicationContext();
+  const notify = useToast();
+  const [translating, setTranslating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const offer = translationOffer(application);
+  if (!offer) return null;
+  const { language, needed } = offer;
+  const name = LANGUAGE_NAMES[language];
+
+  const translate = async () => {
+    setTranslating(true);
+    setError(null);
+    const source = { resume: application.resume, coverLetter: application.coverLetter };
+    try {
+      const { texts } = await ai.translate({ company: application.company, role: application.role, texts: translatableTexts(source, profile), language });
+      actions.update(application.id, (a) => translateApplication(a, source, profile, texts, language, new Date(), crypto.randomUUID()));
+      notify(`Translated to ${name}. The original is saved in Versions.`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setTranslating(false);
+    }
+  };
+
+  return (
+    <section
+      aria-label="Translation"
+      className={`space-y-2 rounded-2xl border p-4 text-sm text-slate-800 ${needed ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white'}`}
+    >
+      {needed && (
+        <p>
+          The CV and cover letter are in {LANGUAGE_NAMES[application.contentLanguage ?? 'en']}, but this application is set to {name}.
+        </p>
+      )}
+      <button onClick={translate} disabled={translating} className={`${needed ? primaryButtonClass : buttonClass} disabled:opacity-40`}>
+        {translating ? 'Translating…' : `Translate to ${name}`}
+      </button>
+      {error && <p role="alert" className="text-red-600 text-xs bg-red-50 p-3 rounded-lg border border-red-100">{error}</p>}
+    </section>
   );
 };
 

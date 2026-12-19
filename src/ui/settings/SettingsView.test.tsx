@@ -208,7 +208,7 @@ describe('Settings', () => {
   });
 
   describe('AiUsageSettings', () => {
-    const clientWith = (usage: AiClient['usage']): AiClient => ({ suggest: vi.fn(), usage });
+    const clientWith = (usage: AiClient['usage']): AiClient => ({ suggest: vi.fn(), translate: vi.fn(), usage });
 
     it('shows the monthly and all-time totals and each generation', async () => {
       // Given

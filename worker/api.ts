@@ -25,7 +25,7 @@ export const handleApi = async (
 
   const { pathname } = new URL(request.url);
   if (pathname === '/api/documents' || pathname.startsWith('/api/documents/')) return handleDocuments(request, env.DOCUMENTS, pathname);
-  if (pathname === '/api/cv/suggest' || pathname === '/api/usage')
+  if (pathname === '/api/cv/suggest' || pathname === '/api/cv/translate' || pathname === '/api/usage')
     return handleGeneration(request, env, pathname, fetchFn);
   if (pathname === '/api/state' && request.method === 'GET') return loadState(env.DB);
 

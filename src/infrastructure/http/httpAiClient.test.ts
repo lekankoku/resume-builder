@@ -41,6 +41,25 @@ describe('httpAiClient', () => {
     await expect(createHttpAiClient(respond(500)).suggest(aRequest())).rejects.toThrow('Getting suggestions failed with 500');
   });
 
+  it('posts the texts to the translate endpoint and returns the translation', async () => {
+    // Given
+    const translation = { texts: [crypto.randomUUID()], usage: {} };
+    const fetchFn = respond(200, translation);
+    const request = { ...aJob(), texts: [crypto.randomUUID()], language: 'de' as const };
+
+    // When
+    const result = await createHttpAiClient(fetchFn).translate(request);
+
+    // Then
+    expect(result).toEqual(translation);
+    expect(fetchFn).toHaveBeenCalledWith('/api/cv/translate', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+    });
+  });
+
   it('loads the usage report', async () => {
     // Given
     const report = { entries: [], monthUsd: Math.random(), totalUsd: Math.random() };

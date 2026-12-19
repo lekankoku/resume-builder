@@ -18,6 +18,7 @@ const post = async (fetchFn: typeof fetch, path: string, body: unknown, action: 
 
 export const createHttpAiClient = (fetchFn: typeof fetch = (input, init) => fetch(input, init)): AiClient => ({
   suggest: (request) => post(fetchFn, '/api/cv/suggest', request, 'Getting suggestions'),
+  translate: (request) => post(fetchFn, '/api/cv/translate', request, 'Translating'),
   usage: async () => {
     const response = await fetchFn('/api/usage', { credentials: 'same-origin' });
     if (!response.ok) throw await errorOf(response, 'Loading AI usage');

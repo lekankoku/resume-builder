@@ -1,6 +1,7 @@
 import { candidateData, StoredFacts, StoredProfile } from './prompts/candidate';
 import { LengthRequest } from './prompts/length';
 import { isDocumentLanguage, Job, SUGGESTIONS_SCHEMA, suggestionsInput, suggestionsInstructions } from './prompts/suggestions';
+import { TRANSLATION_SCHEMA, translationInput, translationInstructions } from './prompts/translation';
 import { LlmEnv, LlmJsonRequest, LlmJsonResult, LlmNotConfiguredError, LlmUsage, providerFrom } from './llm';
 
 export interface GenerationEnv extends LlmEnv {
@@ -43,6 +44,11 @@ interface SuggestRequest extends JobRequest {
   language?: unknown;
 }
 
+interface TranslateRequest extends JobRequest {
+  texts?: unknown;
+  language?: unknown;
+}
+
 type Stage = (purpose: string, request: LlmJsonRequest) => Promise<unknown>;
 
 const json = (body: unknown, status = 200) =>
@@ -50,6 +56,7 @@ const json = (body: unknown, status = 200) =>
 
 export const handleGeneration = async (request: Request, env: GenerationEnv, pathname: string, fetchFn: typeof fetch): Promise<Response> => {
   if (pathname === '/api/cv/suggest' && request.method === 'POST') return suggest(request, env, fetchFn);
+  if (pathname === '/api/cv/translate' && request.method === 'POST') return translate(request, env, fetchFn);
   if (pathname === '/api/usage' && request.method === 'GET') return usageReport(env.DB);
   return json({ error: 'Not found' }, 404);
 };
@@ -72,6 +79,26 @@ const suggest = async (request: Request, env: GenerationEnv, fetchFn: typeof fet
       schema: SUGGESTIONS_SCHEMA,
     })) as object,
   );
+};
+
+const translate = async (request: Request, env: GenerationEnv, fetchFn: typeof fetch): Promise<Response> => {
+  const body = (await request.json()) as TranslateRequest;
+  const { texts, language } = body;
+  if (!isDocumentLanguage(language)) return json({ error: 'Unknown document language' }, 400);
+  if (!Array.isArray(texts) || texts.length === 0 || !texts.every((text) => typeof text === 'string')) {
+    return json({ error: 'Send the texts to translate' }, 400);
+  }
+
+  return generating(env, fetchFn, jobOf(body), async (stage) => {
+    const output = (await stage('translation', {
+      instructions: translationInstructions(language),
+      input: translationInput(texts),
+      schemaName: 'cv_translation',
+      schema: TRANSLATION_SCHEMA,
+    })) as { texts: string[] };
+    if (output.texts.length !== texts.length) throw new Error(`Translation returned ${output.texts.length} texts for ${texts.length}`);
+    return output;
+  });
 };
 
 const missingInput = (body: JobRequest, jobBank: string): string | null => {

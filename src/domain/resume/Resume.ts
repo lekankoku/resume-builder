@@ -87,6 +87,7 @@ export interface Resume {
   technicalProficiency: TechnicalProficiency[];
   references: Reference[];
   crossFunctional: { title: string; bullets: string[] };
+  profileOverrides?: { residence: string; nationality: string };
 }
 
 export type ListSection =

@@ -120,7 +120,14 @@ const reorder = <T,>(items: T[], from: number, to: number): T[] => {
 
 export const applyProfile = (resume: Resume, profile: Profile): Resume => ({
   ...resume,
-  personal: { ...profile, title: resume.personal.title, currentRole: resume.personal.currentRole, currentCompany: resume.personal.currentCompany },
+  personal: {
+    ...profile,
+    residence: resume.profileOverrides?.residence || profile.residence,
+    nationality: resume.profileOverrides?.nationality || profile.nationality,
+    title: resume.personal.title,
+    currentRole: resume.personal.currentRole,
+    currentCompany: resume.personal.currentCompany,
+  },
 });
 
 export const withResumeDefaults = (resume: StoredResume): Resume => ({
