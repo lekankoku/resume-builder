@@ -7,14 +7,14 @@ const respond = (status: number, body?: unknown) =>
   vi.fn(async () => new Response(body === undefined ? null : JSON.stringify(body), { status }));
 
 const aJob = () => ({ company: crypto.randomUUID(), role: crypto.randomUUID(), jobDescription: crypto.randomUUID() });
-const aRequest = () => ({ ...aJob(), resume: aResume(), coverLetter: createCoverLetter(new Date()) });
+const aRequest = () => ({ ...aJob(), resume: aResume(), coverLetter: createCoverLetter(new Date()), language: 'en' as const });
 
 describe('httpAiClient', () => {
   it('posts the CV and job to the suggest endpoint and returns the suggestions', async () => {
     // Given
     const suggestions = { summary: crypto.randomUUID(), gaps: [], questions: [], suggestions: [], usage: {} };
     const fetchFn = respond(200, suggestions);
-    const request = { ...aJob(), resume: aResume(), coverLetter: createCoverLetter(new Date()) };
+    const request = aRequest();
 
     // When
     const result = await createHttpAiClient(fetchFn).suggest(request);

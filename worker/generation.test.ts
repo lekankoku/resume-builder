@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Env, handleApi } from './api';
 import { costOf } from './generation';
-import { SUGGESTIONS_INSTRUCTIONS, SUGGESTIONS_SCHEMA } from './prompts/suggestions';
+import { SUGGESTIONS_SCHEMA, suggestionsInstructions } from './prompts/suggestions';
 
 const sqliteD1 = (): D1Database => {
   const db = new DatabaseSync(':memory:');
@@ -92,7 +92,7 @@ describe('CV generation', () => {
       expect(url).toBe('https://api.openai.com/v1/responses');
       expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${env.OPENAI_API_KEY}`);
       expect(sent.model).toBe(env.LLM_MODEL);
-      expect(sent.instructions).toBe(SUGGESTIONS_INSTRUCTIONS);
+      expect(sent.instructions).toBe(suggestionsInstructions('en'));
       expect(sent.text.format).toEqual({ type: 'json_schema', name: 'cv_suggestions', strict: true, schema: SUGGESTIONS_SCHEMA });
       expect(sent.input).toEqual([{ role: 'user', content: [{ type: 'input_text', text: expect.any(String) }] }]);
       const text = sent.input[0].content[0].text;
@@ -114,6 +114,34 @@ describe('CV generation', () => {
       // Then
       const text = sentBodies(fetchFn)[0].input[0].content[0].text;
       expect(text).toContain('<length>\npage_budget: 2\ncurrent_pages: 4\nstatus: 2 page(s) over budget');
+    });
+
+    it('writes the suggestions in German for a German application', async () => {
+      // Given
+      const fetchFn = vi.fn(async () => anOpenAiResponse({ summary: '', gaps: [], questions: [], suggestions: [] }));
+
+      // When
+      await post('/api/cv/suggest', env, fetchFn, { ...job, language: 'de' });
+
+      // Then
+      const { instructions } = sentBodies(fetchFn)[0];
+      expect(instructions).toBe(suggestionsInstructions('de'));
+      expect(instructions).toContain('"Bewerbung als <role title from the posting>"');
+      expect(instructions).toContain('"Mit freundlichen Grüßen"');
+      expect(instructions).not.toContain('English only');
+    });
+
+    it('rejects an unknown document language without calling the LLM', async () => {
+      // Given
+      const fetchFn = vi.fn();
+
+      // When
+      const response = await post('/api/cv/suggest', env, fetchFn, { ...job, language: crypto.randomUUID() });
+
+      // Then
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: 'Unknown document language' });
+      expect(fetchFn).not.toHaveBeenCalled();
     });
 
     it('rejects a request without a CV to review', async () => {

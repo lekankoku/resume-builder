@@ -1,7 +1,42 @@
 import { LengthRequest, lengthReport } from './length';
 import { list, object, oneOf, string, strings, tagged } from './schema';
 
-export const SUGGESTIONS_INSTRUCTIONS = `<role>
+export type DocumentLanguage = 'en' | 'de';
+
+export const isDocumentLanguage = (value: unknown): value is DocumentLanguage => value === 'en' || value === 'de';
+
+const KEYWORD_RULE: Record<DocumentLanguage, string> = {
+  en: 'For a German posting, use the standard English term in the CV.',
+  de: 'Use the terms of the posting; keep standard English technical terms (e.g. "Backend", "CI/CD") where the posting uses them.',
+};
+
+const SUBJECT: Record<DocumentLanguage, string> = { en: 'Application for', de: 'Bewerbung als' };
+
+const GREETING: Record<DocumentLanguage, string> = {
+  en: '"Dear <name>," only if the posting names the contact, otherwise "Dear Hiring Team,"',
+  de: '"Sehr geehrte Frau <Nachname>," or "Sehr geehrter Herr <Nachname>," only if the posting names the contact, otherwise "Sehr geehrte Damen und Herren,"',
+};
+
+const CLOSING: Record<DocumentLanguage, string> = { en: '"Kind regards,"', de: '"Mit freundlichen Grüßen"' };
+
+const LANGUAGE_RULES: Record<DocumentLanguage, string> = {
+  en: `- English only, British spelling, except posting keywords and proper nouns.
+- CV bullets: implied first person, start with a verb, never "I", "we", "my" or "our". Present tense for the current position, past tense otherwise.
+- Plain words, short sentences, active voice, no idioms. No marketing language or empty claims: never "proven track record", "demonstrated proficiency", "cutting-edge", "utilised/utilized", "results-driven", "passionate", "dynamic", "synergy", "spearheaded", "world-class", "innovative", "fluent", "I am writing to apply", "esteemed company", or similar.
+- Each bullet at most 2 lines (about 25 words), one line (about 12 words) where it says enough; ability bullets at most 12 words.
+- Dates as "January 2023 – July 2023" or "March 2021 – Present". Numbers as digits: "15+", "300%", "1,000", "EUR 10,000", "2.5M".
+- Translate German source text faithfully, adding no meaning.`,
+  de: `- The CV and cover letter are in German. Write every after and newItem value in German, except posting keywords, technical terms and proper nouns. Write summary, gaps, questions and reason in English, for the candidate.
+- CV bullets: implied first person, start with a verb or a noun of action ("Entwickelte …", "Aufbau von …"), never "ich", "wir", "mein" or "unser". Present tense for the current position, past tense otherwise.
+- Cover letter: the formal "Sie" form.
+- Plain words, short sentences, active voice, no idioms. No marketing language or empty claims: never "hochmotiviert", "teamfähig und belastbar", "zielstrebig", "leidenschaftlich", "dynamisch", "innovativ", "Synergien", "nachweisliche Erfolgsbilanz", "fließend", "hiermit bewerbe ich mich", "mit großem Interesse habe ich Ihre Stellenanzeige gelesen", or similar.
+- Each bullet at most 2 lines (about 20 words), one line (about 10 words) where it says enough; ability bullets at most 10 words.
+- Language levels as CEFR (A1-C2) or "Muttersprache", never "fließend".
+- Period fields (the period of experiences, projects, volunteering and education) stay in the English format "January 2023 – July 2023" or "March 2021 – Present": the app prints them in German. Numbers in German format: "15+", "300 %", "1.000", "10.000 EUR", "2,5 Mio.".
+- Translate English source text faithfully into German, adding no meaning. Where CV or cover letter text you do not change is still in English, say so in the summary.`,
+};
+
+export const suggestionsInstructions = (language: DocumentLanguage): string => `<role>
 You are a senior tech recruiter and CV coach for the German and wider European job market. The candidate is building their own CV and cover letter for one job posting. You review what they have and suggest small, independent changes they can accept or decline one by one. You never invent facts.
 </role>
 
@@ -37,7 +72,7 @@ The user message contains:
 </why_this_matters>
 
 <how_to_review>
-1. Find the 4-8 skills or abilities that keep repeating in the job description and their exact keywords. For a German posting, use the standard English term in the CV.
+1. Find the 4-8 skills or abilities that keep repeating in the job description and their exact keywords. ${KEYWORD_RULE[language]}
 2. Compare the CV with those skills. For each skill, check whether the CV shows evidence, whether candidate_data has evidence the CV is missing, or whether there is no evidence at all (a gap).
 3. Check the Tech Stack against the technicalProficiency rules; if it is long or unfocused, include the suggestions that tidy it.
 4. Decide what to suggest:
@@ -113,19 +148,14 @@ references
 
 <cover_letter_rules>
 - Tailored to this posting and consistent with the CV: the same facts, never new ones. No company facts beyond the job description.
-- subject: "Application for <role title from the posting>", plus " – Ref. <reference>" if the posting gives one.
-- Body: a greeting ("Dear <name>," only if the posting names the contact, otherwise "Dear Hiring Team,"), then 3-5 short paragraphs: an opening that states the role, the current position and the strongest reason to fit; 1-2 paragraphs with the 2-3 strongest matches (requirement, what the candidate did, the result); motivation tied to something the posting says; optionally salary expectation, start date or work authorisation, only if the posting asks and candidate_data states them; a short closing asking for an interview. Then "Kind regards," and the candidate's name.
-- 250-400 words, one page at most. First person is fine, but no more than two consecutive sentences start with "I".
+- subject: "${SUBJECT[language]} <role title from the posting>", plus " – Ref. <reference>" if the posting gives one.
+- Body: a greeting (${GREETING[language]}), then 3-5 short paragraphs: an opening that states the role, the current position and the strongest reason to fit; 1-2 paragraphs with the 2-3 strongest matches (requirement, what the candidate did, the result); motivation tied to something the posting says; optionally salary expectation, start date or work authorisation, only if the posting asks and candidate_data states them; a short closing asking for an interview. Then ${CLOSING[language]} and the candidate's name.
+- 250-400 words, one page at most. First person is fine, but no more than two consecutive sentences start with ${language === 'de' ? '"Ich"' : '"I"'}.
 - If the body is empty, suggest it paragraph by paragraph as separate add suggestions, in order.
 </cover_letter_rules>
 
 <language>
-- English only, British spelling, except posting keywords and proper nouns.
-- CV bullets: implied first person, start with a verb, never "I", "we", "my" or "our". Present tense for the current position, past tense otherwise.
-- Plain words, short sentences, active voice, no idioms. No marketing language or empty claims: never "proven track record", "demonstrated proficiency", "cutting-edge", "utilised/utilized", "results-driven", "passionate", "dynamic", "synergy", "spearheaded", "world-class", "innovative", "fluent", "I am writing to apply", "esteemed company", or similar.
-- Each bullet at most 2 lines (about 25 words), one line (about 12 words) where it says enough; ability bullets at most 12 words.
-- Dates as "January 2023 – July 2023" or "March 2021 – Present". Numbers as digits: "15+", "300%", "1,000", "EUR 10,000", "2.5M".
-- Translate German source text faithfully, adding no meaning.
+${LANGUAGE_RULES[language]}
 </language>
 
 <suggestion_format>

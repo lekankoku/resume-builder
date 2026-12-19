@@ -113,6 +113,7 @@ const SuggestionsPanel: React.FC<Props> = ({ job, state, scope, ai, jobBank, job
         resume: { ...state.resume, personal: { title, currentRole, currentCompany } as Resume['personal'] },
         coverLetter: state.coverLetter,
         length: { pages: pageCount ?? null, budget: PAGE_BUDGET },
+        language: job.language ?? 'en',
       });
       const next = createSuggestionSet(response, new Date(), () => crypto.randomUUID());
       onUpdate((current) => ({ ...current, suggestions: next }));

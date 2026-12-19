@@ -1,6 +1,6 @@
 import { candidateData, StoredFacts, StoredProfile } from './prompts/candidate';
 import { LengthRequest } from './prompts/length';
-import { Job, SUGGESTIONS_INSTRUCTIONS, SUGGESTIONS_SCHEMA, suggestionsInput } from './prompts/suggestions';
+import { isDocumentLanguage, Job, SUGGESTIONS_SCHEMA, suggestionsInput, suggestionsInstructions } from './prompts/suggestions';
 import { LlmEnv, LlmJsonRequest, LlmJsonResult, LlmNotConfiguredError, LlmUsage, providerFrom } from './llm';
 
 export interface GenerationEnv extends LlmEnv {
@@ -40,6 +40,7 @@ interface SuggestRequest extends JobRequest {
   resume?: unknown;
   coverLetter?: unknown;
   length?: LengthRequest;
+  language?: unknown;
 }
 
 type Stage = (purpose: string, request: LlmJsonRequest) => Promise<unknown>;
@@ -56,14 +57,16 @@ export const handleGeneration = async (request: Request, env: GenerationEnv, pat
 const suggest = async (request: Request, env: GenerationEnv, fetchFn: typeof fetch): Promise<Response> => {
   const body = (await request.json()) as SuggestRequest;
   const jobBank = (await loadState<string>(env.DB, 'jobBank')) ?? '';
+  const language = body.language ?? 'en';
   const missing = missingInput(body, jobBank) ?? (body.resume ? null : 'Send the CV to review');
   if (missing) return json({ error: missing }, 400);
+  if (!isDocumentLanguage(language)) return json({ error: 'Unknown document language' }, 400);
 
   const job = jobOf(body);
   const candidate = await candidateOf(env.DB, jobBank);
   return generating(env, fetchFn, job, async (stage) =>
     (await stage('suggestions', {
-      instructions: SUGGESTIONS_INSTRUCTIONS,
+      instructions: suggestionsInstructions(language),
       input: suggestionsInput(candidate, job, body.resume, body.coverLetter ?? null, body.length),
       schemaName: 'cv_suggestions',
       schema: SUGGESTIONS_SCHEMA,

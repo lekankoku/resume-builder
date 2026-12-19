@@ -112,6 +112,7 @@ describe('SuggestionsPanel', () => {
       resume: { ...application.resume, personal: { title, currentRole, currentCompany } },
       coverLetter: application.coverLetter,
       length: { pages: null, budget: 2 },
+      language: 'en',
     });
     expect(await screen.findByText(response.summary)).toBeVisible();
     expect(screen.getByText(response.gaps[0])).toBeVisible();
@@ -120,6 +121,19 @@ describe('SuggestionsPanel', () => {
     expect(screen.getByRole('article', { name: `Refine: ${suggestion.reason}` })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Refresh suggestions' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'AI suggestions (1)' })).toBeVisible();
+  });
+
+  it('asks for suggestions in the language of the application', async () => {
+    // Given
+    const user = userEvent.setup();
+    const { suggest } = renderPanel({ application: anApplication({ language: 'de' }), suggest: vi.fn(async () => aResponse([])) });
+
+    // When
+    await openSuggestions(user);
+    await user.click(screen.getByRole('button', { name: 'Get suggestions' }));
+
+    // Then
+    expect(suggest).toHaveBeenCalledWith(expect.objectContaining({ language: 'de' }));
   });
 
   it('applies an accepted suggestion to the CV and removes it from the list', async () => {

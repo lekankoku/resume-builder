@@ -5,6 +5,7 @@ import { SuggestionsResponse } from '../../domain/application/suggestions';
 import { CoverLetter } from '../../domain/coverLetter/CoverLetter';
 import { JobApplication } from '../../domain/application/JobApplication';
 import { JobLead } from '../../domain/application/JobLead';
+import { DocumentLanguage } from '../../domain/resume/documentLanguage';
 import { Profile, Resume } from '../../domain/resume/Resume';
 
 export interface ResumeRepository {
@@ -104,6 +105,7 @@ export interface SuggestRequest {
   coverLetter: CoverLetter;
   // How long the CV prints, so suggestions can bring it within the page budget.
   length?: { pages: number | null; budget: number };
+  language: DocumentLanguage;
 }
 
 export interface AiClient {
