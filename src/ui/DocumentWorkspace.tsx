@@ -66,7 +66,7 @@ export const CvTab: React.FC = () => {
   const { application, resume, resumeActions, setResume, onCoverLetterFieldChange, onTargetCompanyChange } =
     useApplicationDocuments();
   const { jsonInput, setJsonInput, jsonError, applyJson } = useJsonSource(application.resume, setResume);
-  const { fit } = useCvFit(resume, application.company);
+  const { fit } = useCvFit(resume, application.company, application.language ?? 'en');
 
   if (!CV_EDITOR_SECTIONS.some((s) => s.id === section)) return <Navigate to="../personal" relative="path" replace />;
 
@@ -89,7 +89,7 @@ export const CvTab: React.FC = () => {
           pageCount={fit?.pages}
           preview={
             <LivePreview title="CV preview" printViewHref={`/applications/${application.id}/preview/resume`} status={<PageCount fit={fit} />}>
-              <ResumeDocument resume={resume} />
+              <ResumeDocument resume={resume} language={application.language} />
             </LivePreview>
           }
         />
@@ -119,7 +119,7 @@ export const CoverLetterTab: React.FC = () => {
           scope="coverLetter"
           preview={
             <LivePreview title="Cover letter preview" printViewHref={`/applications/${application.id}/preview/cover-letter`}>
-              <CoverLetterDocument resume={resume} coverLetter={application.coverLetter} targetCompany={application.company} />
+              <CoverLetterDocument resume={resume} coverLetter={application.coverLetter} targetCompany={application.company} language={application.language} />
             </LivePreview>
           }
         />

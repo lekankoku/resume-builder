@@ -114,3 +114,29 @@ describe('ApplicationPage without a CV', () => {
     expect(screen.getByRole('link', { name: /Print CV/ })).toBeVisible();
   });
 });
+
+describe('ApplicationPage document language', () => {
+  it('shows English for an application saved before languages existed', () => {
+    // Given
+    const application = anApplication(true);
+
+    // When
+    renderPage([application], `/applications/${application.id}/overview`);
+
+    // Then
+    expect(screen.getByLabelText('Document language')).toHaveValue('en');
+  });
+
+  it('switches the application to German', async () => {
+    // Given
+    const user = userEvent.setup();
+    const application = anApplication(true);
+    const actions = renderPage([application], `/applications/${application.id}/overview`);
+
+    // When
+    await user.selectOptions(screen.getByLabelText('Document language'), 'Deutsch');
+
+    // Then
+    expect(actions.updateField).toHaveBeenCalledWith(application.id, 'language', 'de');
+  });
+});

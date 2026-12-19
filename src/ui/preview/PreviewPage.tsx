@@ -34,6 +34,7 @@ const PreviewPage: React.FC<Props> = ({ applications, profile }) => {
     <ResumePreview
       resume={resume}
       targetCompany={application.company}
+      language={application.language ?? 'en'}
       onBackToEditor={back}
       onShowCoverLetter={() => show('cover-letter')}
     />
@@ -42,6 +43,7 @@ const PreviewPage: React.FC<Props> = ({ applications, profile }) => {
       resume={resume}
       coverLetter={source.coverLetter}
       targetCompany={application.company}
+      language={application.language ?? 'en'}
       onBackToEditor={back}
       onShowResume={() => show('resume')}
     />

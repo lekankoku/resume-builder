@@ -58,6 +58,15 @@ describe('ResumePdf', () => {
     expect(pageCount(pdf)).toBeGreaterThanOrEqual(1);
   });
 
+  it('renders a German resume with umlauts in its headings and dates', async () => {
+    const resume = aResume();
+    resume.experiences[0].period = 'March 2021 – Present';
+
+    const pdf = await renderToBuffer(createElement(ResumePdf, { resume, targetCompany: 'Acme', language: 'de' }));
+
+    expect(pageCount(pdf)).toBeGreaterThanOrEqual(1);
+  });
+
   it('renders without optional collections', async () => {
     const resume = aResume({
       personal: { ...aResume().personal, photoUrl: '' },
@@ -112,6 +121,19 @@ describe('CoverLetterPdf', () => {
 
   it('renders an empty letter', async () => {
     expect(pageCount(await render(''))).toBe(1);
+  });
+
+  it('titles a German letter as Anschreiben', async () => {
+    const pdf = await renderToBuffer(
+      createElement(CoverLetterPdf, {
+        resume: aResume(),
+        coverLetter: { ...createCoverLetter(new Date()), body: 'Sehr geehrte Damen und Herren,\n\nMit freundlichen Grüßen' },
+        targetCompany: 'Acme',
+        language: 'de',
+      }),
+    );
+
+    expect(pdf.toString('latin1')).toContain('Anschreiben \\(Acme\\)');
   });
 });
 

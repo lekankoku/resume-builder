@@ -64,3 +64,28 @@ describe('ResumeDocument', () => {
     expect(screen.queryByRole('link', { name: 'LinkedIn Profile' })).toBeNull();
   });
 });
+
+describe('ResumeDocument in German', () => {
+  it('shows the section headings in German', () => {
+    // Given / When
+    render(<ResumeDocument resume={aResume()} language="de" />);
+
+    // Then
+    ['Berufserfahrung', 'Projekte', 'Ehrenamt', 'Ausbildung', 'Berufsbezogene Kompetenzen', 'Sprachen', 'Referenzen'].forEach((name) =>
+      expect(screen.getByRole('heading', { name })).toBeVisible(),
+    );
+    expect(screen.queryByRole('heading', { name: 'Experience' })).toBeNull();
+  });
+
+  it('shows the dates of a role in German', () => {
+    // Given
+    const resume = aResume();
+    resume.experiences[0].period = 'March 2021 – Present';
+
+    // When
+    render(<ResumeDocument resume={resume} language="de" />);
+
+    // Then
+    expect(screen.getByText('März 2021 – heute')).toBeVisible();
+  });
+});

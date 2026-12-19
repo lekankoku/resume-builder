@@ -1,21 +1,29 @@
 import React from 'react';
 import { Flag, Github, Globe, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
 import { cleanPhone, cleanUrl, displayUrl } from '../../domain/resume/contactFormat';
+import { DOCUMENT_LABELS, DocumentLanguage, localizePeriod } from '../../domain/resume/documentLanguage';
 import { Resume } from '../../domain/resume/Resume';
 import { sidebarBullets, sidebarTechStack } from '../../domain/resume/sidebar';
 
-const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
+interface Props {
+  resume: Resume;
+  language?: DocumentLanguage;
+}
+
+const ResumeDocument: React.FC<Props> = ({ resume, language = 'en' }: Props) => {
+  const labels = DOCUMENT_LABELS[language];
+  const period = (text: string) => localizePeriod(text, language);
   const experience = resume.experiences.length > 0 && (
     <section key="experience">
       <h2 className="text-[12px] font-mono font-black uppercase tracking-[0.3em] text-slate-900 mb-4 flex items-center gap-4">
-        Experience <div className="flex-1 h-[2px] bg-slate-900" />
+        {labels.experience} <div className="flex-1 h-[2px] bg-slate-900" />
       </h2>
       <div className="space-y-5">
         {resume.experiences.map((exp, idx) => (
           <div key={idx} className="avoid-break">
             <div className="flex justify-between items-baseline mb-1">
               <h3 className="text-lg font-sans font-bold text-slate-900 uppercase tracking-tight">{exp.role}</h3>
-              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">{exp.period}</span>
+              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">{period(exp.period)}</span>
             </div>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-sm font-bold text-slate-600 uppercase tracking-tight">{exp.company}</span>
@@ -31,7 +39,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
             {exp.earlierPositions.map((position, pi) => (
               <div key={pi} className="flex justify-between items-baseline mb-1">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-tight">{position.role}</span>
-                <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">{position.period}</span>
+                <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">{period(position.period)}</span>
               </div>
             ))}
             <ul className="list-disc ml-4 space-y-1 text-[13px] leading-snug text-slate-600 marker:text-accent">
@@ -46,7 +54,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
   const projects = resume.projects.length > 0 && (
     <section key="projects">
       <h2 className="text-[12px] font-mono font-black uppercase tracking-[0.3em] text-slate-900 mb-4 flex items-center gap-4">
-        Key Projects <div className="flex-1 h-[2px] bg-slate-900" />
+        {labels.projects} <div className="flex-1 h-[2px] bg-slate-900" />
       </h2>
       <div className="space-y-4">
         {resume.projects.map((proj, idx) => (
@@ -54,7 +62,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
             <div className="flex justify-between items-start mb-1">
               <h3 className="text-md font-sans font-bold text-slate-900 uppercase">{proj.title}</h3>
               <span className="text-[9px] font-mono font-bold text-slate-400 uppercase tracking-widest">
-                {[proj.company, proj.period].filter(Boolean).join(' · ')}
+                {[proj.company, period(proj.period)].filter(Boolean).join(' · ')}
               </span>
             </div>
             <p className="text-[11px] font-bold text-slate-500 italic mb-2">{proj.scope}</p>
@@ -70,14 +78,14 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
   const volunteering = resume.volunteering.length > 0 && (
     <section key="volunteering">
       <h2 className="text-[12px] font-mono font-black uppercase tracking-[0.3em] text-slate-900 mb-4 flex items-center gap-4">
-        Volunteering <div className="flex-1 h-[2px] bg-slate-900" />
+        {labels.volunteering} <div className="flex-1 h-[2px] bg-slate-900" />
       </h2>
       <div className="space-y-4">
         {resume.volunteering.map((item, idx) => (
           <div key={idx} className="avoid-break">
             <div className="flex justify-between items-baseline mb-1">
               <h3 className="text-md font-sans font-bold text-slate-900 uppercase tracking-tight">{item.role}</h3>
-              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">{item.period}</span>
+              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">{period(item.period)}</span>
             </div>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-sm font-bold text-slate-600 uppercase tracking-tight">{item.organization}</span>
@@ -100,7 +108,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
   const education = resume.education.length > 0 && (
     <section key="education">
       <h2 className="text-[12px] font-mono font-black uppercase tracking-[0.3em] text-slate-900 mb-4 flex items-center gap-4">
-        Education <div className="flex-1 h-[2px] bg-slate-900" />
+        {labels.education} <div className="flex-1 h-[2px] bg-slate-900" />
       </h2>
       <div className="space-y-3">
         {resume.education.map((edu, idx) => (
@@ -111,7 +119,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
                 <p className="text-sm font-bold text-accent uppercase tracking-wide">{edu.institution}</p>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-widest block mb-0.5">{edu.period}</span>
+                <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-widest block mb-0.5">{period(edu.period)}</span>
                 <span className="text-[10px] text-slate-300 uppercase font-mono font-black">{edu.location}</span>
               </div>
             </div>
@@ -197,7 +205,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
         <aside className="col-span-4 space-y-3 border-l border-slate-50 pl-8 font-sans text-[11px] leading-snug text-slate-600">
         
           <section>
-            <h2 className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-900 mb-1.5">Job related abilities</h2>
+            <h2 className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-900 mb-1.5">{labels.abilities}</h2>
             <div className="space-y-1.5">
               {resume.abilities.map((ability, idx) => (
                 <div key={idx} className="avoid-break">
@@ -213,7 +221,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
           {(resume.crossFunctional.title || resume.crossFunctional.bullets.length > 0) && (
             <section>
               <h2 className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-900 mb-1.5">
-                {resume.crossFunctional.title || 'Leadership'}
+                {resume.crossFunctional.title || labels.leadership}
               </h2>
               <ul className="space-y-0.5">
                 {sidebarBullets(resume.crossFunctional.bullets).map((b, bi) => <li key={bi} className="flex gap-1.5"><span className="text-accent font-bold">•</span> {b}</li>)}
@@ -223,7 +231,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
 
           {resume.technicalProficiency.length > 0 && (
             <section>
-              <h2 className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-900 mb-1.5">Tech Stack</h2>
+              <h2 className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-900 mb-1.5">{labels.techStack}</h2>
               <div className="space-y-1">
                 {sidebarTechStack(resume.technicalProficiency).map((tp, idx) => (
                   <div key={idx}>
@@ -236,7 +244,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
           )}
 
           <section>
-            <h2 className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-900 mb-1.5">Languages</h2>
+            <h2 className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-900 mb-1.5">{labels.languages}</h2>
             <div className="space-y-0.5">
               {resume.languages.map((lang, idx) => (
                 <div key={idx} className="flex justify-between items-center">
@@ -248,7 +256,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
           </section>
 
           <section>
-            <h2 className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-900 mb-1.5">References</h2>
+            <h2 className="text-[9px] font-sans font-bold uppercase tracking-wider text-slate-900 mb-1.5">{labels.references}</h2>
             <div className="space-y-2">
               {resume.references.map((ref, idx) => (
                 <div key={idx}>
@@ -257,7 +265,7 @@ const ResumeDocument: React.FC<{ resume: Resume }> = ({ resume }) => {
                   <p>{ref.company}</p>
                   {ref.contact && <p>{ref.contact}</p>}
                   {ref.linkedin && (
-                    <a href={cleanUrl(ref.linkedin)} target="_blank" rel="noopener" className="underline hover:text-accent">LinkedIn Profile</a>
+                    <a href={cleanUrl(ref.linkedin)} target="_blank" rel="noopener" className="underline hover:text-accent">{labels.linkedinProfile}</a>
                   )}
                 </div>
               ))}

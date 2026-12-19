@@ -16,6 +16,7 @@ import {
   validateDetails,
 } from '../../domain/application/JobApplication';
 import { CoverLetter, updateCoverLetterField } from '../../domain/coverLetter/CoverLetter';
+import { LANGUAGE_NAMES } from '../../domain/resume/documentLanguage';
 import { Profile, Resume } from '../../domain/resume/Resume';
 import { applyProfile } from '../../domain/resume/resumeOperations';
 import { EditorSection, TABS } from '../editor/EditorView';
@@ -369,6 +370,7 @@ const NewApplicationWizard: React.FC<Props> = ({
             ['Role', details.role],
             ['Job posting URL', details.postingUrl.trim() || 'None'],
             ['Date applied', details.appliedOn],
+            ['Document language', LANGUAGE_NAMES[details.language ?? 'en']],
             ['Notes', details.notes.trim() || 'None'],
             ['Job description', details.jobDescription?.trim() || 'None'],
             ['CV', cvLabel],
@@ -442,7 +444,8 @@ const ReviewStep: React.FC<{
   suggestionContext,
 }) => {
   const [open, setOpen] = useState<string | null>(CV_SECTIONS[0].id);
-  const { fit } = useCvFit(resume, company);
+  const language = suggestionContext.job.language ?? 'en';
+  const { fit } = useCvFit(resume, company, language);
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
@@ -491,11 +494,11 @@ const ReviewStep: React.FC<{
           preview={
             open === 'coverLetter' ? (
               <LivePreview title="Cover letter preview">
-                <CoverLetterDocument resume={resume} coverLetter={coverLetter} targetCompany={company} />
+                <CoverLetterDocument resume={resume} coverLetter={coverLetter} targetCompany={company} language={language} />
               </LivePreview>
             ) : (
               <LivePreview title="CV preview" status={<PageCount fit={fit} />}>
-                <ResumeDocument resume={resume} />
+                <ResumeDocument resume={resume} language={language} />
               </LivePreview>
             )
           }

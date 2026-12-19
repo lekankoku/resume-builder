@@ -18,6 +18,10 @@ describe('documentTitle', () => {
     expect(coverLetterDocumentTitle(personal, company)).toBe(`${personal.name} - Cover Letter (${company})`);
   });
 
+  it('names the cover letter in German for a German application', () => {
+    expect(coverLetterDocumentTitle(personal, company, 'de')).toBe(`${personal.name} - Anschreiben (${company})`);
+  });
+
   it('omits the company suffix from the cover letter title when there is no target company', () => {
     expect(coverLetterDocumentTitle(personal, '')).toBe(`${personal.name} - Cover Letter`);
   });

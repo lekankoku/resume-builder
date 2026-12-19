@@ -16,6 +16,7 @@ import {
 import { RememberedAnswer } from '../../domain/candidate/CandidateFacts';
 import { CoverLetter } from '../../domain/coverLetter/CoverLetter';
 import { PAGE_BUDGET } from '../../domain/resume/cvLength';
+import { DocumentLanguage } from '../../domain/resume/documentLanguage';
 import { Resume } from '../../domain/resume/Resume';
 import { Loading, Skeleton } from '../shell/Skeleton';
 import { buttonClass, inputClass, labelClass, primaryButtonClass } from './ApplicationsView';
@@ -30,7 +31,7 @@ export interface SuggestionState {
 }
 
 export interface SuggestionContext {
-  job: { company: string; role: string; jobDescription?: string };
+  job: { company: string; role: string; jobDescription?: string; language?: DocumentLanguage };
   state: SuggestionState;
   ai: AiClient;
   jobBank: string;

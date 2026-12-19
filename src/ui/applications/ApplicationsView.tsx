@@ -7,6 +7,7 @@ import { ApplicationDetails, DetailErrors, JobApplication } from '../../domain/a
 import { StageColumn, stageColumns } from '../../domain/application/pipeline';
 import { matchesQuery } from '../../domain/application/search';
 import { CLOSED_STAGES, stageOptions } from '../../domain/application/stages';
+import { LANGUAGE_NAMES } from '../../domain/resume/documentLanguage';
 import PageHeader from '../shell/PageHeader';
 import ViewSearch, { useViewQuery } from '../shell/ViewSearch';
 import { formatDate } from '../format';
@@ -342,6 +343,19 @@ export const DetailFields: React.FC<{
         {...errorProps('application-applied-on-error', errors?.appliedOn)}
       />
       <FieldError id="application-applied-on-error" error={errors?.appliedOn} />
+    </div>
+    <div className="space-y-1">
+      <label htmlFor="application-language" className={labelClass}>Document language</label>
+      <select
+        id="application-language"
+        className={inputClass}
+        value={details.language ?? 'en'}
+        onChange={(e) => onChange('language', e.target.value)}
+      >
+        {Object.entries(LANGUAGE_NAMES).map(([id, name]) => (
+          <option key={id} value={id}>{name}</option>
+        ))}
+      </select>
     </div>
     <div className="space-y-1 sm:col-span-2">
       <label htmlFor="application-notes" className={labelClass}>Notes</label>

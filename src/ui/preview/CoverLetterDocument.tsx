@@ -2,13 +2,22 @@ import React from 'react';
 import { FileText, Mail, MapPin, Phone } from 'lucide-react';
 import { CoverLetter } from '../../domain/coverLetter/CoverLetter';
 import { displayUrl } from '../../domain/resume/contactFormat';
+import { DocumentLanguage, localizeLetterDate } from '../../domain/resume/documentLanguage';
 import { Resume } from '../../domain/resume/Resume';
 
-const CoverLetterDocument: React.FC<{ resume: Resume; coverLetter: CoverLetter; targetCompany: string }> = ({
+interface Props {
+  resume: Resume;
+  coverLetter: CoverLetter;
+  targetCompany: string;
+  language?: DocumentLanguage;
+}
+
+const CoverLetterDocument: React.FC<Props> = ({
   resume,
   coverLetter,
   targetCompany,
-}) => (
+  language = 'en',
+}: Props) => (
   <article className="resume-container flex flex-col text-slate-900">
     {/* Header with Contact Info */}
     <header className="mb-10">
@@ -33,7 +42,7 @@ const CoverLetterDocument: React.FC<{ resume: Resume; coverLetter: CoverLetter; 
 
     {/* Date and Recipient Info */}
     <div className="mb-10 space-y-6">
-      <p className="text-sm text-slate-700 font-medium">{coverLetter.date}</p>
+      <p className="text-sm text-slate-700 font-medium">{localizeLetterDate(coverLetter.date, language)}</p>
       
       {(coverLetter.recipientName || coverLetter.recipientTitle || targetCompany || coverLetter.companyAddress) && (
         <div className="text-sm text-slate-700 space-y-0.5">

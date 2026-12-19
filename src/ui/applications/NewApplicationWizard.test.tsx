@@ -199,6 +199,37 @@ describe('NewApplicationWizard', () => {
     });
   });
 
+  describe('document language', () => {
+    it('saves the language picked in the Details step with the draft', async () => {
+      // Given
+      const user = userEvent.setup();
+      const draft = aDraft({ stepId: 'details' });
+      const { onSaveDraft } = renderWizard({ draft, stepId: 'details' });
+
+      // When
+      await user.selectOptions(screen.getByLabelText('Document language'), 'Deutsch');
+      await user.click(screen.getByRole('button', { name: /Next/ }));
+
+      // Then
+      expect(onSaveDraft).toHaveBeenLastCalledWith(expect.objectContaining({ details: { ...draft.details, language: 'de' } }));
+    });
+
+    it('creates the application in the language of the draft', async () => {
+      // Given
+      const user = userEvent.setup();
+      const base = aDraft({ stepId: 'confirm', cvKey: 'new' });
+      const draft = { ...base, details: { ...base.details, language: 'de' as const } };
+      const { onCreate } = renderWizard({ draft, stepId: 'confirm' });
+
+      // When
+      await user.click(screen.getByRole('button', { name: /Create application/ }));
+
+      // Then
+      expect(screen.getByText('Deutsch')).toBeVisible();
+      expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ language: 'de' }), expect.anything(), draft.id);
+    });
+  });
+
   describe('details validation', () => {
     it('shows no errors before you try to continue', () => {
       // Given / When

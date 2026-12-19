@@ -1,4 +1,5 @@
 import { CoverLetter, createCoverLetter, withCoverLetterDefaults } from '../coverLetter/CoverLetter';
+import { DocumentLanguage } from '../resume/documentLanguage';
 import { Resume } from '../resume/Resume';
 import { withResumeDefaults } from '../resume/resumeOperations';
 import { SuggestionSet } from './suggestions';
@@ -23,6 +24,7 @@ export interface ApplicationDetails {
   appliedOn: string;
   notes: string;
   jobDescription?: string;
+  language?: DocumentLanguage;
 }
 
 export interface JobApplication extends ApplicationDetails {

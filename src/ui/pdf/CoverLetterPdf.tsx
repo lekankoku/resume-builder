@@ -2,6 +2,7 @@ import React from 'react';
 import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { CoverLetter } from '../../domain/coverLetter/CoverLetter';
 import { displayUrl } from '../../domain/resume/contactFormat';
+import { DocumentLanguage, localizeLetterDate } from '../../domain/resume/documentLanguage';
 import { coverLetterDocumentTitle } from '../../domain/resume/documentTitle';
 import { Resume } from '../../domain/resume/Resume';
 import PageFooter from './PageFooter';
@@ -20,15 +21,23 @@ const styles = StyleSheet.create({
   paragraph: { textAlign: 'justify', marginBottom: 10 },
 });
 
-const CoverLetterPdf: React.FC<{ resume: Resume; coverLetter: CoverLetter; targetCompany: string }> = ({
+interface Props {
+  resume: Resume;
+  coverLetter: CoverLetter;
+  targetCompany: string;
+  language?: DocumentLanguage;
+}
+
+const CoverLetterPdf: React.FC<Props> = ({
   resume,
   coverLetter,
   targetCompany,
-}) => {
+  language = 'en',
+}: Props) => {
   const { personal } = resume;
   const paragraphs = coverLetter.body.split('\n').filter((p) => p.trim());
   return (
-    <Document title={coverLetterDocumentTitle(personal, targetCompany)} author={personal.name} creationDate={documentDate}>
+    <Document title={coverLetterDocumentTitle(personal, targetCompany, language)} author={personal.name} creationDate={documentDate}>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.name}>{personal.name}</Text>
@@ -37,7 +46,7 @@ const CoverLetterPdf: React.FC<{ resume: Resume; coverLetter: CoverLetter; targe
           </Text>
         </View>
 
-        <Text style={styles.date}>{coverLetter.date}</Text>
+        <Text style={styles.date}>{localizeLetterDate(coverLetter.date, language)}</Text>
         <View style={styles.recipient}>
           {coverLetter.recipientName && <Text style={styles.bold}>{coverLetter.recipientName}</Text>}
           {coverLetter.recipientTitle && <Text>{coverLetter.recipientTitle}</Text>}

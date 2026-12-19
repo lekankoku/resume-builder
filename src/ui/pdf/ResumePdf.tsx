@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { Document, Image, Link, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { cleanPhone, cleanUrl, displayUrl } from '../../domain/resume/contactFormat';
+import { DOCUMENT_LABELS, DocumentLanguage, localizePeriod } from '../../domain/resume/documentLanguage';
 import { resumeDocumentTitle } from '../../domain/resume/documentTitle';
 import { Resume } from '../../domain/resume/Resume';
 import { sidebarBullets, sidebarTechStack } from '../../domain/resume/sidebar';
@@ -179,20 +180,23 @@ const Contact: React.FC<{ label: string; href?: string; children: string }> = ({
 interface Props {
   resume: Resume;
   targetCompany: string;
+  language?: DocumentLanguage;
   density?: number;
 }
 
-const ResumePdf: React.FC<Props> = ({ resume, targetCompany, density = 1 }) => (
+const ResumePdf: React.FC<Props> = ({ resume, targetCompany, language = 'en', density = 1 }) => (
   <StylesContext.Provider value={stylesFor(density)}>
-    <ResumePages resume={resume} targetCompany={targetCompany} />
+    <ResumePages resume={resume} targetCompany={targetCompany} language={language} />
   </StylesContext.Provider>
 );
 
-const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }) => {
+const ResumePages: React.FC<Required<Omit<Props, 'density'>>> = ({ resume, targetCompany, language }) => {
   const styles = useStyles();
+  const labels = DOCUMENT_LABELS[language];
+  const period = (text: string) => localizePeriod(text, language);
   const { personal } = resume;
   const experience = resume.experiences.length > 0 && (
-    <Section key="experience" heading="Experience">
+    <Section key="experience" heading={labels.experience}>
       {resume.experiences.map((exp, i) => (
         <Entry
           key={i}
@@ -201,7 +205,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
             <>
               <View style={styles.row}>
                 <Text style={styles.itemTitle}>{exp.role}</Text>
-                <Text style={styles.period}>{exp.period}</Text>
+                <Text style={styles.period}>{period(exp.period)}</Text>
               </View>
               <Text style={styles.company}>
                 {exp.company}
@@ -211,7 +215,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
               {exp.earlierPositions.map((position, pi) => (
                 <View key={pi} style={styles.row}>
                   <Text style={styles.earlierRole}>{position.role}</Text>
-                  <Text style={styles.period}>{position.period}</Text>
+                  <Text style={styles.period}>{period(position.period)}</Text>
                 </View>
               ))}
             </>
@@ -222,7 +226,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
   );
 
   const projects = resume.projects.length > 0 && (
-    <Section key="projects" heading="Key Projects">
+    <Section key="projects" heading={labels.projects}>
       {resume.projects.map((proj, i) => (
         <Entry
           key={i}
@@ -232,7 +236,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
             <>
               <View style={styles.row}>
                 <Text style={styles.itemTitle}>{proj.title}</Text>
-                <Text style={styles.period}>{[proj.company, proj.period].filter(Boolean).join('  ·  ')}</Text>
+                <Text style={styles.period}>{[proj.company, period(proj.period)].filter(Boolean).join('  ·  ')}</Text>
               </View>
               <Text style={styles.scope}>{proj.scope}</Text>
             </>
@@ -243,7 +247,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
   );
 
   const volunteering = resume.volunteering.length > 0 && (
-    <Section key="volunteering" heading="Volunteering">
+    <Section key="volunteering" heading={labels.volunteering}>
       {resume.volunteering.map((item, i) => (
         <Entry
           key={i}
@@ -252,7 +256,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
             <>
               <View style={styles.row}>
                 <Text style={styles.itemTitle}>{item.role}</Text>
-                <Text style={styles.period}>{item.period}</Text>
+                <Text style={styles.period}>{period(item.period)}</Text>
               </View>
               <Text style={styles.company}>
                 {item.organization}
@@ -266,7 +270,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
   );
 
   const education = resume.education.length > 0 && (
-    <Section key="education" heading="Education">
+    <Section key="education" heading={labels.education}>
       {resume.education.map((edu, i) => (
         <Entry
           key={i}
@@ -278,7 +282,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
                 <Text style={[styles.company, { color: colors.accent, marginBottom: 0 }]}>{edu.institution}</Text>
               </View>
               <View>
-                <Text style={[styles.period, { textAlign: 'right' }]}>{edu.period}</Text>
+                <Text style={[styles.period, { textAlign: 'right' }]}>{period(edu.period)}</Text>
                 <Text style={[styles.location, { textAlign: 'right' }]}>{edu.location}</Text>
               </View>
             </View>
@@ -301,10 +305,10 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
               ) : null}
               <View style={styles.contacts}>
                 <View style={styles.contactColumn}>
-                  <Contact label="Email" href={`mailto:${cleanUrl(personal.email)}`}>{displayUrl(personal.email)}</Contact>
-                  <Contact label="Phone" href={`tel:${cleanPhone(personal.phone)}`}>{personal.phone}</Contact>
-                  <Contact label="Location">{personal.residence}</Contact>
-                  {personal.nationality ? <Contact label="Nationality">{personal.nationality}</Contact> : null}
+                  <Contact label={labels.email} href={`mailto:${cleanUrl(personal.email)}`}>{displayUrl(personal.email)}</Contact>
+                  <Contact label={labels.phone} href={`tel:${cleanPhone(personal.phone)}`}>{personal.phone}</Contact>
+                  <Contact label={labels.location}>{personal.residence}</Contact>
+                  {personal.nationality ? <Contact label={labels.nationality}>{personal.nationality}</Contact> : null}
                 </View>
                 <View style={styles.contactColumn}>
                   <Contact label="Web" href={cleanUrl(personal.website)}>{displayUrl(personal.website)}</Contact>
@@ -325,7 +329,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
           </View>
 
           <View style={styles.side}>
-            <SideSection heading="Job related abilities">
+            <SideSection heading={labels.abilities}>
               {resume.abilities.map((ability, i) => (
                 <View key={i} style={styles.sideItem} wrap={false}>
                   <Text style={styles.abilityTitle}>{ability.title}</Text>
@@ -335,13 +339,13 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
             </SideSection>
 
             {(resume.crossFunctional.title || resume.crossFunctional.bullets.length > 0) && (
-              <SideSection heading={resume.crossFunctional.title || 'Leadership'}>
+              <SideSection heading={resume.crossFunctional.title || labels.leadership}>
                 <Bullets items={sidebarBullets(resume.crossFunctional.bullets)} style={styles.abilityBullet} />
               </SideSection>
             )}
 
             {resume.technicalProficiency.length > 0 && (
-              <SideSection heading="Tech Stack">
+              <SideSection heading={labels.techStack}>
                 {sidebarTechStack(resume.technicalProficiency).map((tp, i) => (
                   <View key={i} wrap={false}>
                     {tp.category ? <Text style={styles.techCategory}>{tp.category}</Text> : null}
@@ -351,7 +355,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
               </SideSection>
             )}
 
-            <SideSection heading="Languages">
+            <SideSection heading={labels.languages}>
               {resume.languages.map((lang, i) => (
                 <View key={i} style={styles.language} wrap={false}>
                   <Text style={styles.languageName}>{lang.name}</Text>
@@ -360,7 +364,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
               ))}
             </SideSection>
 
-            <SideSection heading="References">
+            <SideSection heading={labels.references}>
               {resume.references.map((ref, i) => (
                 <View key={i} style={styles.sideItem} wrap={false}>
                   <Text style={styles.referenceName}>{ref.name}</Text>
@@ -369,7 +373,7 @@ const ResumePages: React.FC<Omit<Props, 'density'>> = ({ resume, targetCompany }
                   {ref.contact ? <Text style={styles.referenceLink}>{ref.contact}</Text> : null}
                   {ref.linkedin ? (
                     <Link src={cleanUrl(ref.linkedin)} style={styles.referenceLink}>
-                      LinkedIn Profile
+                      {labels.linkedinProfile}
                     </Link>
                   ) : null}
                 </View>
