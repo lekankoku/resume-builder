@@ -101,6 +101,8 @@ Wrangler only reads `.dev.vars` when it starts. Restart `pnpm dev:api` after cha
 
 The CV tab shows CV suggestions; the Cover letter tab shows cover letter suggestions. Both come from the same request.
 
+**Language.** Each application has a **Document language**, English or Deutsch, set in the Details step or on the Overview tab. Applications made before this setting existed are English. In German, the CV and cover letter print their headings, labels, dates and file title in German; your own text stays as you wrote it. Suggestions write new and reworded text in German, using German conventions for the cover letter ("Bewerbung als …", "Sehr geehrte Damen und Herren,", "Mit freundlichen Grüßen"). The summary, gaps, questions and reasons stay in English, and the summary says if text you did not change is still in English. Suggestions you already have keep the language they were made in; refresh them after switching. Dates are always saved in English ("March 2021 – Present") and translated only when printed.
+
 The CV guide PDF in **Settings → CV guide** is for your reference only. Its rules are built into the prompt and it is not sent to OpenAI.
 
 ## Costs
