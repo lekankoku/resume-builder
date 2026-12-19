@@ -22,26 +22,23 @@ import { useToast } from './shell/Toast';
 const SidePanel: React.FC<{ scope: SuggestionScope; preview: React.ReactNode; pageCount?: number | null }> = ({ scope, preview, pageCount }) => {
   const { application, actions, ai, jobBank, onRememberAnswers } = useApplicationContext();
   return (
-    <div className="space-y-3">
-      <TranslateBanner />
-      <PreviewWithSuggestions
-        scope={scope}
-        preview={preview}
-        job={application}
-        state={{ resume: application.resume, coverLetter: application.coverLetter, suggestions: application.suggestions ?? null }}
-        ai={ai}
-        jobBank={jobBank}
-        jobDescriptionAt={{ label: 'Overview', to: `/applications/${application.id}/overview` }}
-        pageCount={pageCount}
-        onUpdate={(change) =>
-          actions.update(application.id, (a) => ({
-            ...a,
-            ...change({ resume: a.resume, coverLetter: a.coverLetter, suggestions: a.suggestions ?? null }),
-          }))
-        }
-        onRememberAnswers={onRememberAnswers}
-      />
-    </div>
+    <PreviewWithSuggestions
+      scope={scope}
+      preview={preview}
+      job={application}
+      state={{ resume: application.resume, coverLetter: application.coverLetter, suggestions: application.suggestions ?? null }}
+      ai={ai}
+      jobBank={jobBank}
+      jobDescriptionAt={{ label: 'Overview', to: `/applications/${application.id}/overview` }}
+      pageCount={pageCount}
+      onUpdate={(change) =>
+        actions.update(application.id, (a) => ({
+          ...a,
+          ...change({ resume: a.resume, coverLetter: a.coverLetter, suggestions: a.suggestions ?? null }),
+        }))
+      }
+      onRememberAnswers={onRememberAnswers}
+    />
   );
 };
 
@@ -120,30 +117,33 @@ export const CvTab: React.FC = () => {
   if (!CV_EDITOR_SECTIONS.some((s) => s.id === section)) return <Navigate to="../personal" relative="path" replace />;
 
   return (
-    <EditorView
-      resume={resume}
-      actions={resumeActions}
-      coverLetter={application.coverLetter}
-      onCoverLetterFieldChange={onCoverLetterFieldChange}
-      targetCompany={application.company}
-      onTargetCompanyChange={onTargetCompanyChange}
-      jsonInput={jsonInput}
-      jsonError={jsonError}
-      onJsonChange={setJsonInput}
-      onApplyJson={applyJson}
-      activeSection={section!}
-      preview={
-        <SidePanel
-          scope="cv"
-          pageCount={fit?.pages}
-          preview={
-            <LivePreview title="CV preview" printViewHref={`/applications/${application.id}/preview/resume`} status={<PageCount fit={fit} />}>
-              <ResumeDocument resume={resume} language={application.language} />
-            </LivePreview>
-          }
-        />
-      }
-    />
+    <div className="space-y-4">
+      <TranslateBanner />
+      <EditorView
+        resume={resume}
+        actions={resumeActions}
+        coverLetter={application.coverLetter}
+        onCoverLetterFieldChange={onCoverLetterFieldChange}
+        targetCompany={application.company}
+        onTargetCompanyChange={onTargetCompanyChange}
+        jsonInput={jsonInput}
+        jsonError={jsonError}
+        onJsonChange={setJsonInput}
+        onApplyJson={applyJson}
+        activeSection={section!}
+        preview={
+          <SidePanel
+            scope="cv"
+            pageCount={fit?.pages}
+            preview={
+              <LivePreview title="CV preview" printViewHref={`/applications/${application.id}/preview/resume`} status={<PageCount fit={fit} />}>
+                <ResumeDocument resume={resume} language={application.language} />
+              </LivePreview>
+            }
+          />
+        }
+      />
+    </div>
   );
 };
 
@@ -151,28 +151,31 @@ export const CoverLetterTab: React.FC = () => {
   const { application, resume, resumeActions, onCoverLetterFieldChange, onTargetCompanyChange } = useApplicationDocuments();
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 min-w-0">
-        <EditorSection
-          section="coverLetter"
-          resume={resume}
-          actions={resumeActions}
-          coverLetter={application.coverLetter}
-          onCoverLetterFieldChange={onCoverLetterFieldChange}
-          targetCompany={application.company}
-          onTargetCompanyChange={onTargetCompanyChange}
-        />
-      </section>
-      <PreviewPane>
-        <SidePanel
-          scope="coverLetter"
-          preview={
-            <LivePreview title="Cover letter preview" printViewHref={`/applications/${application.id}/preview/cover-letter`}>
-              <CoverLetterDocument resume={resume} coverLetter={application.coverLetter} targetCompany={application.company} language={application.language} />
-            </LivePreview>
-          }
-        />
-      </PreviewPane>
+    <div className="space-y-4">
+      <TranslateBanner />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+        <section className="bg-white rounded-2xl border border-slate-200 p-6 min-w-0">
+          <EditorSection
+            section="coverLetter"
+            resume={resume}
+            actions={resumeActions}
+            coverLetter={application.coverLetter}
+            onCoverLetterFieldChange={onCoverLetterFieldChange}
+            targetCompany={application.company}
+            onTargetCompanyChange={onTargetCompanyChange}
+          />
+        </section>
+        <PreviewPane>
+          <SidePanel
+            scope="coverLetter"
+            preview={
+              <LivePreview title="Cover letter preview" printViewHref={`/applications/${application.id}/preview/cover-letter`}>
+                <CoverLetterDocument resume={resume} coverLetter={application.coverLetter} targetCompany={application.company} language={application.language} />
+              </LivePreview>
+            }
+          />
+        </PreviewPane>
+      </div>
     </div>
   );
 };
