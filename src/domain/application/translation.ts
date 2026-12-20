@@ -72,9 +72,10 @@ export const applyTranslation = (cv: TranslatableCv, profile: Profile, translate
 };
 
 export const translationOffer = (application: JobApplication): { language: DocumentLanguage; needed: boolean } | null => {
+  if (!application.hasCv) return null;
   const language = application.language ?? 'en';
   const needed = language !== (application.contentLanguage ?? 'en');
-  return application.hasCv && (needed || language !== 'en') ? { language, needed } : null;
+  return { language: needed ? language : 'de', needed };
 };
 
 export const translateApplication = (
@@ -88,5 +89,6 @@ export const translateApplication = (
 ): JobApplication => ({
   ...saveVersion(application, `Before translating to ${LANGUAGE_NAMES[language]}`, now, versionId),
   ...applyTranslation(source, profile, translated),
+  language,
   contentLanguage: language,
 });

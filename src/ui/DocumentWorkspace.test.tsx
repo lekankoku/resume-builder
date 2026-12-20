@@ -64,9 +64,18 @@ const renderBanner = (application: JobApplication, translate: AiClient['translat
 };
 
 describe('TranslateBanner', () => {
-  it('offers nothing when the CV is already in the application language', () => {
+  it('offers German on an English application, without the notice', () => {
     // Given / When
     renderBanner(anApplication());
+
+    // Then
+    expect(screen.getByRole('button', { name: 'Translate to Deutsch' })).toBeEnabled();
+    expect(screen.queryByText(/but this application is set to/)).toBeNull();
+  });
+
+  it('offers nothing for an application without a CV', () => {
+    // Given / When
+    renderBanner(anApplication({ hasCv: false }));
 
     // Then
     expect(screen.queryByRole('button', { name: /Translate to/ })).toBeNull();

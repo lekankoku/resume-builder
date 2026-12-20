@@ -139,9 +139,9 @@ describe('translation', () => {
       expect(translationOffer(anApplication({ language: 'en', contentLanguage: 'de' }))).toEqual({ language: 'en', needed: true });
     });
 
-    it('offers nothing for an English application with an English CV', () => {
+    it('offers German for an English application with an English CV, without asking for it', () => {
       // Given / When / Then
-      expect(translationOffer(anApplication())).toBeNull();
+      expect(translationOffer(anApplication())).toEqual({ language: 'de', needed: false });
     });
 
     it('offers nothing for an application without a CV', () => {
@@ -165,6 +165,19 @@ describe('translation', () => {
       expect(translated.versions).toEqual([expect.objectContaining({ id: versionId, note: 'Before translating to Deutsch', resume: application.resume })]);
       expect(translated.resume.personal.title).toBe(`DE ${application.resume.personal.title}`);
       expect(translated.contentLanguage).toBe('de');
+    });
+
+    it('switches an English application to the language it was translated to', () => {
+      // Given
+      const application = anApplication();
+      const profile = aProfile();
+      const source = { resume: application.resume, coverLetter: application.coverLetter };
+
+      // When
+      const translated = translateApplication(application, source, profile, translatableTexts(source, profile), 'de', new Date(), uuid());
+
+      // Then
+      expect(translated.language).toBe('de');
     });
   });
 });
