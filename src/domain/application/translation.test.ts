@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCoverLetter } from '../coverLetter/CoverLetter';
 import { Profile } from '../resume/Resume';
 import { applyProfile } from '../resume/resumeOperations';
+import { applyRoles, rolesFrom } from '../resume/roles';
 import { aResume } from '../../testing/resumeFixture';
 import { createApplication, JobApplication } from './JobApplication';
 import { applyTranslation, translatableTexts, translateApplication, translationOffer } from './translation';
@@ -43,7 +44,6 @@ describe('translation', () => {
           profile.residence,
           profile.nationality,
           experience.role,
-          experience.company,
           experience.location,
           experience.bullets[0],
           cv.resume.experiences[1].earlierPositions[0].role,
@@ -71,7 +71,7 @@ describe('translation', () => {
       const texts = translatableTexts(cv, profile);
 
       // Then
-      [profile.name, profile.email, profile.phone, profile.linkedin, experience.period, cv.resume.references[0].name, cv.coverLetter.date].forEach((value) =>
+      [profile.name, profile.email, profile.phone, profile.linkedin, experience.company, experience.period, cv.resume.references[0].name, cv.coverLetter.date].forEach((value) =>
         expect(texts).not.toContain(value),
       );
     });
@@ -105,6 +105,23 @@ describe('translation', () => {
       expect(translated.resume.experiences[0].period).toBe(cv.resume.experiences[0].period);
       expect(translated.resume.personal.email).toBe(cv.resume.personal.email);
       expect(translatableTexts(translated, profile)).toEqual(translatedAll(translatableTexts(cv, profile)));
+    });
+
+    it("keeps the translated job title and location for this CV when the shared roles are applied", () => {
+      // Given
+      const cv = aCv();
+      const profile = aProfile();
+      const roles = rolesFrom(cv.resume.experiences, uuid);
+      const source = { ...cv, resume: applyRoles(cv.resume, roles) };
+
+      // When
+      const translated = applyTranslation(source, profile, translatedAll(translatableTexts(source, profile)));
+
+      // Then
+      const [experience] = applyRoles(translated.resume, roles).experiences;
+      expect(experience.role).toBe(`DE ${roles[0].role}`);
+      expect(experience.location).toBe(`DE ${roles[0].location}`);
+      expect(experience.company).toBe(roles[0].company);
     });
 
     it('keeps the translated residence and nationality for this CV instead of the profile', () => {

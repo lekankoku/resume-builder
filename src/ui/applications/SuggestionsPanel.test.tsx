@@ -261,7 +261,7 @@ describe('SuggestionsPanel', () => {
     // Given
     const user = userEvent.setup();
     const application = anApplication();
-    const suggestion = aSuggestion({ before: application.resume.personal.title });
+    const suggestion = aSuggestion({ section: 'personal', field: 'title', before: application.resume.personal.title });
     let resolve: (response: ReturnType<typeof aResponse>) => void = () => {};
     renderPanel({ application, suggest: vi.fn(() => new Promise<ReturnType<typeof aResponse>>((r) => (resolve = r))) });
     await openSuggestions(user);

@@ -91,11 +91,12 @@ Wrangler only reads `.dev.vars` when it starts. Restart `pnpm dev:api` after cha
 
 1. **Settings → Job bank**: paste your complete work history: roles, dates, projects, achievements and numbers. Suggestions to add things come only from here and from CV facts.
 2. **Settings → Profile**: check your details and set your **Work authorisation**. Your name, residence, nationality and links are sent to the AI; phone, email and photo are not.
-3. **Settings → CV facts**: add your languages (level and how you got it), references (whether they agreed to be listed and whether they are your current manager) and education. These are trusted over the job bank.
-4. **Create the application** with the full **job description**, starting from a new CV, a copy of another application's CV, or JSON.
-5. In the new-application **Review** step, or later in the application's **CV** or **Cover letter** tab, switch the right-hand panel from **Preview** to **AI suggestions** (the panel shows on wide screens). Click **Get suggestions**.
-6. Read the summary and gaps, then **Accept** or **Decline** each suggestion. Accepting changes the CV straight away; nothing changes otherwise. If you edited the text a suggestion refers to, it can no longer be applied and you can only decline it.
-7. Answer any questions and click **Save to CV facts**, then **Refresh suggestions** to use the answers.
+3. **Settings → Experience**: your roles (company, title, location, employment type, dates, earlier positions). Every CV shows this list in this order; each application keeps its own bullets per role. The first time, the list is filled from your newest application's CV. Suggestions only add or reword experience bullets; they never add, remove or change a role.
+4. **Settings → CV facts**: add your languages (level and how you got it), references (whether they agreed to be listed and whether they are your current manager) and education. These are trusted over the job bank.
+5. **Create the application** with the full **job description**, starting from a new CV, a copy of another application's CV, or JSON.
+6. In the new-application **Review** step, or later in the application's **CV** or **Cover letter** tab, switch the right-hand panel from **Preview** to **AI suggestions** (the panel shows on wide screens). Click **Get suggestions**.
+7. Read the summary and gaps, then **Accept** or **Decline** each suggestion. Accepting changes the CV straight away; nothing changes otherwise. If you edited the text a suggestion refers to, it can no longer be applied and you can only decline it.
+8. Answer any questions and click **Save to CV facts**, then **Refresh suggestions** to use the answers.
 
 **Length.** The CV preview shows how many pages the PDF takes. The budget is 2 pages (`PAGE_BUDGET` in `src/domain/resume/cvLength.ts`). The page count goes to the AI with each request. When the CV is over budget, the suggestions trim projects, volunteering, the tech stack and other extras and shorten wordy bullets, and adds are balanced by removals. Experience is never removed: if the CV is still over budget, the summary says so. The PDF uses Inter at 9pt with 0.5in margins. A CV that spills onto just one extra page is printed at 95% or 90% size if that makes it fit, without shrinking the margins; the badge shows the size used.
 

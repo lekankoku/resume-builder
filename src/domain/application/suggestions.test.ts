@@ -314,7 +314,7 @@ describe('suggestions', () => {
         summary: uuid(),
         gaps: [uuid()],
         questions: [uuid()],
-        suggestions: [aSuggestion({}), aSuggestion({})],
+        suggestions: [aSuggestion({ field: 'bullets' }), aSuggestion({ field: 'bullets' })],
         usage: { inputTokens: 1, cachedInputTokens: 0, outputTokens: 1, costUsd: 0.01 },
       };
       const ids = [uuid(), uuid()];
@@ -334,22 +334,25 @@ describe('suggestions', () => {
       expect(decided.items.map((item) => item.status)).toEqual(['pending', 'declined']);
     });
 
-    it('drops suggestions that remove a role or an experience bullet but keeps rewording and other removals', () => {
+    it('drops suggestions that remove or change a shared role or remove an experience bullet, but keeps adding and rewording bullets', () => {
       const removeRole = aSuggestion({ action: 'remove', section: 'experiences', field: '' });
+      const addRole = aSuggestion({ action: 'add', section: 'experiences', field: '' });
+      const retitleRole = aSuggestion({ action: 'replace', section: 'experiences', field: 'role' });
       const removeBullet = aSuggestion({ action: 'remove', section: 'experiences', field: 'bullets' });
+      const addBullet = aSuggestion({ action: 'add', section: 'experiences', field: 'bullets' });
       const rewordBullet = aSuggestion({ action: 'replace', section: 'experiences', field: 'bullets' });
       const removeProject = aSuggestion({ action: 'remove', section: 'projects', field: '' });
       const response: SuggestionsResponse = {
         summary: uuid(),
         gaps: [],
         questions: [],
-        suggestions: [removeRole, removeBullet, rewordBullet, removeProject],
+        suggestions: [removeRole, addRole, retitleRole, removeBullet, addBullet, rewordBullet, removeProject],
         usage: { inputTokens: 1, cachedInputTokens: 0, outputTokens: 1, costUsd: 0.01 },
       };
 
       const set = createSuggestionSet(response, new Date(), uuid);
 
-      expect(set.items.map(({ id, status, ...suggestion }) => suggestion)).toEqual([rewordBullet, removeProject]);
+      expect(set.items.map(({ id, status, ...suggestion }) => suggestion)).toEqual([addBullet, rewordBullet, removeProject]);
     });
   });
 

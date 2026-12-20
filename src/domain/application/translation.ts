@@ -18,14 +18,19 @@ const mapTexts = ({ resume, coverLetter }: TranslatableCv, profile: Profile, tra
       ...resume,
       personal: { ...resume.personal, title: text(resume.personal.title), currentRole: text(resume.personal.currentRole) },
       profileOverrides: { residence: text(residence), nationality: text(nationality) },
-      experiences: resume.experiences.map((exp) => ({
-        ...exp,
-        company: text(exp.company),
-        location: text(exp.location),
-        role: text(exp.role),
-        earlierPositions: exp.earlierPositions.map((position) => ({ ...position, role: text(position.role) })),
-        bullets: texts(exp.bullets),
-      })),
+      experiences: resume.experiences.map((exp) => {
+        const location = text(exp.location);
+        const role = text(exp.role);
+        const earlierRoles = exp.earlierPositions.map((position) => text(position.role));
+        return {
+          ...exp,
+          location,
+          role,
+          earlierPositions: exp.earlierPositions.map((position, i) => ({ ...position, role: earlierRoles[i] })),
+          bullets: texts(exp.bullets),
+          translation: { role, location, earlierRoles },
+        };
+      }),
       projects: resume.projects.map((proj) => ({ ...proj, company: text(proj.company), title: text(proj.title), scope: text(proj.scope), bullets: texts(proj.bullets) })),
       volunteering: resume.volunteering.map((item) => ({
         ...item,

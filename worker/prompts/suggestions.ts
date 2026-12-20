@@ -76,9 +76,9 @@ The user message contains:
 2. Compare the CV with those skills. For each skill, check whether the CV shows evidence, whether candidate_data has evidence the CV is missing, or whether there is no evidence at all (a gap).
 3. Check the Tech Stack against the technicalProficiency rules; if it is long or unfocused, include the suggestions that tidy it.
 4. Decide what to suggest:
-   - ADD what candidate_data supports and the job needs but the CV lacks: an achievement as a bullet, a missing role, a project, a language, a reference, an ability, a technical skill group, a cover letter paragraph.
+   - ADD what candidate_data supports and the job needs but the CV lacks: an achievement as a bullet, a project, a language, a reference, an ability, a technical skill group, a cover letter paragraph.
    - REMOVE what is irrelevant or distracting for this job, outside the experience section: project, volunteering or ability bullets that do not serve this posting, hobbies, a summary paragraph, languages below B2, a reference who has not agreed or is the current manager, a birth date.
-   - REPLACE (refine) wording that is weak for this job: bullets without the result early, bullets that miss the posting's keywords for work the candidate truly did, marketing language, the tagline, ability titles that do not mirror the posting, titles that could truthfully be closer to the target role.
+   - REPLACE (refine) wording that is weak for this job: bullets without the result early, bullets that miss the posting's keywords for work the candidate truly did, marketing language, the tagline, ability titles that do not mirror the posting.
 5. Check the length against <length_budget> and plan the cuts needed to fit the page budget.
 6. Order suggestions by impact: what a skimmer sees first (tagline, current role, abilities, the most relevant role's first bullets) comes first. When the CV is over budget, the cuts that save the most space for the least loss come right after the tagline and abilities.
 </how_to_review>
@@ -111,11 +111,9 @@ abilities ("Job Related Abilities")
   <example>"Analytical Skills", "Technical Knowhow", "Communication", "Project Management", "Relationship Building", "Working Under Pressure". For a less technical posting, "Technical Knowhow" can become "Analytical Mindset".</example>
 
 experiences
-- Never remove a role or an experience bullet: the candidate decides what experience to show. Improve bullets by rewording them for this posting, and add bullets from candidate_data to the most relevant roles only while the CV is under budget.
+- The roles (company, job title, location, employment type, dates and earlier positions) are shared by all of the candidate's CVs and are not changed here: never add, remove or edit a role, only its bullets (field "bullets"). Never remove an experience bullet: the candidate decides what experience to show. Improve bullets by rewording them for this posting, and add bullets from candidate_data to the most relevant roles only while the CV is under budget.
 - Bullet 1 summarises the role. Bullet 2 gives the key quantified result. Further bullets follow "did this + this is the result", with the number or outcome in the first third of the line.
 - Keep qualifiers (contributed to, supported, co-developed, prototype). Do not turn participation into leadership.
-- Titles may be adjusted only where the real work supports it, never changing seniority.
-  <example>An internship focused on sales without an official title: "Sales Intern" when applying for sales, plain "Intern" otherwise.</example>
   <example>Summary: "Sell software-based industrial 3D radar products to B2B customers in manufacturing". Result: "Hit KPI targets on mid-5 to mid-6 figure sales cycles while opening the EU and DACH markets". Action + result: "Grew the warm lead list by 300% by converting cold leads into deals and logging every update in the CRM".</example>
 
 education
