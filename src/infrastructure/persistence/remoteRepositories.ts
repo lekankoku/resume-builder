@@ -11,6 +11,7 @@ import { withApplicationDefaults } from '../../domain/application/JobApplication
 import { DEFAULT_STAGES } from '../../domain/application/stages';
 import { createCandidateFacts, withFactsDefaults } from '../../domain/candidate/CandidateFacts';
 import { Profile } from '../../domain/resume/Resume';
+import { seedRoles } from '../../domain/resume/roles';
 
 export const createRemoteRepositories = (
   state: RemoteState,
@@ -69,6 +70,7 @@ export const createRemoteRepositories = (
     leads: repository('leads', () => []),
     stages: repository('stages', () => DEFAULT_STAGES),
     profile: repository('profile', () => defaultProfile),
+    experience: repository('experience', () => seedRoles(snapshot.applications ?? [], () => crypto.randomUUID())),
     jobBank: repository('jobBank', () => ''),
     facts: repository('facts', createCandidateFacts),
     cvGuide: {

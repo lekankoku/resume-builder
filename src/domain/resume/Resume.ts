@@ -29,7 +29,17 @@ export interface Experience {
   employmentType?: string;
   earlierPositions: Position[];
   bullets: string[];
+  roleId?: string;
+  translation?: ExperienceTranslation;
 }
+
+export interface ExperienceTranslation {
+  role: string;
+  location: string;
+  earlierRoles: string[];
+}
+
+export type Role = Omit<Experience, 'bullets' | 'roleId' | 'translation'> & { roleId: string };
 
 export interface Ability {
   title: string;

@@ -48,6 +48,7 @@ const renderApp = (
     drafts: memory(drafts),
     leads: memory(leads),
     profile: memory(createBlankCv(new Date()).resume.personal),
+    experience: memory([]),
     jobBank: memory(''),
     facts: memory(createCandidateFacts()),
     cvGuide: memory(null),
@@ -155,8 +156,8 @@ describe('App undo', () => {
     const user = userEvent.setup();
     const stage = uuid();
     const application = anApplication(stage);
-    renderApp(`/applications/${application.id}/cv/experiences`, { applications: [application], stages: [stage] });
-    const entries = () => screen.getAllByRole('button', { name: /^Remove Experience \d$/ });
+    renderApp(`/applications/${application.id}/cv/projects`, { applications: [application], stages: [stage] });
+    const entries = () => screen.queryAllByRole('button', { name: /^Remove Project \d$/ });
     const count = entries().length;
 
     // When

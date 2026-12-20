@@ -6,7 +6,7 @@ import { CoverLetter } from '../../domain/coverLetter/CoverLetter';
 import { JobApplication } from '../../domain/application/JobApplication';
 import { JobLead } from '../../domain/application/JobLead';
 import { DocumentLanguage } from '../../domain/resume/documentLanguage';
-import { Profile, Resume } from '../../domain/resume/Resume';
+import { Profile, Resume, Role } from '../../domain/resume/Resume';
 
 export interface ResumeRepository {
   load(): Resume;
@@ -38,6 +38,11 @@ export interface ProfileRepository {
   save(profile: Profile): void;
 }
 
+export interface ExperienceRepository {
+  load(): Role[];
+  save(roles: Role[]): void;
+}
+
 export interface JobBankRepository {
   load(): string;
   save(jobBank: string): void;
@@ -59,6 +64,7 @@ export interface Repositories {
   drafts: DraftRepository;
   leads: LeadRepository;
   profile: ProfileRepository;
+  experience: ExperienceRepository;
   jobBank: JobBankRepository;
   facts: CandidateFactsRepository;
   cvGuide: CvGuideRepository;
@@ -70,6 +76,7 @@ export interface RemoteState {
   leads?: JobLead[];
   stages?: string[];
   profile?: Profile;
+  experience?: Role[];
   jobBank?: string;
   facts?: CandidateFacts;
   cvGuide?: StoredDocument;

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StateClient } from '../../application/ports/repositories';
 import { ApplicationDraft } from '../../domain/application/ApplicationDraft';
-import { createBlankCv, JobApplication } from '../../domain/application/JobApplication';
+import { createApplication, createBlankCv, JobApplication } from '../../domain/application/JobApplication';
 import { DEFAULT_STAGES } from '../../domain/application/stages';
 import { createCandidateFacts } from '../../domain/candidate/CandidateFacts';
 import { Profile } from '../../domain/resume/Resume';
@@ -33,6 +33,16 @@ describe('remoteRepositories', () => {
 
       expect(repositories.stages.load()).toBe(stages);
       expect(repositories.profile.load()).toBe(profile);
+    });
+
+    it('starts the shared roles from the newest application with a CV when none are saved', () => {
+      const anApplication = () =>
+        createApplication({ company: '', role: '', postingUrl: '', appliedOn: '', notes: '' }, { resume: aResume(), coverLetter: createBlankCv(new Date()).coverLetter }, '', new Date(), crypto.randomUUID());
+      const [older, newest] = [anApplication(), anApplication()];
+
+      const { repositories } = createRemoteRepositories({ applications: [older, newest] }, aClient(), aProfile());
+
+      expect(repositories.experience.load().map((role) => role.company)).toEqual(newest.resume.experiences.map((exp) => exp.company));
     });
 
     it('falls back to the defaults for keys the server does not have', () => {

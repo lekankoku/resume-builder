@@ -88,6 +88,16 @@ describe('handleApi', () => {
       expect(db.rows.get('profile')?.updated_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     });
 
+    it('stores the shared experience roles', async () => {
+      const experience = [{ roleId: crypto.randomUUID(), company: crypto.randomUUID() }];
+
+      const saved = await handleApi(request('/api/state/experience', { method: 'PUT', body: JSON.stringify(experience) }), env);
+      const loaded = await handleApi(request('/api/state'), env);
+
+      expect(saved.status).toBe(204);
+      expect(await loaded.json()).toEqual({ experience });
+    });
+
     it('overwrites the previous value of a key', async () => {
       const stages = [crypto.randomUUID()];
       await handleApi(request('/api/state/stages', { method: 'PUT', body: JSON.stringify([crypto.randomUUID()]) }), env);
