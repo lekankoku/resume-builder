@@ -7,6 +7,8 @@ import { ApplicationDraft, WizardStep } from '../../domain/application/Applicati
 import { AiClient } from '../../application/ports/repositories';
 import { createApplication, createBlankCv, JobApplication } from '../../domain/application/JobApplication';
 import { createSuggestionSet, Suggestion } from '../../domain/application/suggestions';
+import { Role } from '../../domain/resume/Resume';
+import { rolesFrom } from '../../domain/resume/roles';
 import { aResume } from '../../testing/resumeFixture';
 import NewApplicationWizard from './NewApplicationWizard';
 
@@ -48,6 +50,7 @@ const renderWizard = ({
   stepId = 'cv' as WizardStep,
   suggest = vi.fn<AiClient['suggest']>(),
   applications = [] as JobApplication[],
+  roles = [] as Role[],
 } = {}) => {
   const onSaveDraft = vi.fn();
   const onCreate = vi.fn();
@@ -58,6 +61,7 @@ const renderWizard = ({
         applications={applications}
         stages={['Applied']}
         profile={createBlankCv(new Date()).resume.personal}
+        roles={roles}
         jobBank={crypto.randomUUID()}
         ai={{ suggest, usage: vi.fn() }}
         draft={draft}
@@ -197,6 +201,18 @@ describe('NewApplicationWizard', () => {
       const options = within(screen.getByRole('combobox', { name: 'Application to reuse CV from' })).getAllByRole('option');
       expect(options.map((option) => option.textContent)).toEqual([`${withCv.company} — ${withCv.role}`]);
     });
+  });
+
+  it('shows the shared roles in a new CV, without bullets', async () => {
+    // Given
+    const roles = rolesFrom(aResume().experiences, () => crypto.randomUUID());
+    const draft = aDraft({ stepId: 'review', cvKey: 'new' });
+
+    // When
+    renderWizard({ draft, stepId: 'review', roles });
+
+    // Then
+    expect(screen.getByRole('heading', { name: roles[0].role })).toBeVisible();
   });
 
   describe('document language', () => {

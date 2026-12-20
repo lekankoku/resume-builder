@@ -2,6 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { useMemo, useState } from 'react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { Resume } from '../../../domain/resume/Resume';
 import { aResume } from '../../../testing/resumeFixture';
@@ -30,17 +31,23 @@ const renderTab = (Tab: Tab, initial: Resume) => {
     );
     return <Tab resume={resume} actions={actions} />;
   };
-  render(<Harness />);
+  render(
+    <MemoryRouter>
+      <Harness />
+    </MemoryRouter>,
+  );
   return { onChange, latest: () => onChange.mock.lastCall![0] };
 };
 
+const RolesTab: Tab = (props) => <ExperienceTab {...props} mode="roles" />;
+
 describe('editor tabs', () => {
-  describe('ExperienceTab', () => {
+  describe('ExperienceTab for the shared roles', () => {
     it('adds an earlier position at the same company and edits its role', async () => {
       // Given
       const user = userEvent.setup();
       const resume = aResume({ experiences: [{ ...aResume().experiences[0], earlierPositions: [] }] });
-      const { latest } = renderTab(ExperienceTab, resume);
+      const { latest } = renderTab(RolesTab, resume);
       const role = crypto.randomUUID();
 
       // When
@@ -55,7 +62,7 @@ describe('editor tabs', () => {
       // Given
       const user = userEvent.setup();
       const resume = aResume();
-      const { latest } = renderTab(ExperienceTab, resume);
+      const { latest } = renderTab(RolesTab, resume);
 
       // When
       await user.click(screen.getByRole('button', { name: 'Move Experience 1 down' }));
@@ -66,7 +73,7 @@ describe('editor tabs', () => {
 
     it('cannot move the first experience up or the last one down', () => {
       // Given / When
-      renderTab(ExperienceTab, aResume());
+      renderTab(RolesTab, aResume());
 
       // Then
       expect(screen.getByRole('button', { name: 'Move Experience 1 up' })).toBeDisabled();
@@ -74,6 +81,21 @@ describe('editor tabs', () => {
       expect(screen.getByRole('button', { name: 'Drag to reorder Experience 1' })).toBeVisible();
     });
 
+
+    it('removes an earlier position', async () => {
+      // Given
+      const user = userEvent.setup();
+      const { latest } = renderTab(RolesTab, aResume());
+
+      // When
+      await user.click(screen.getByRole('button', { name: 'Remove earlier role 1' }));
+
+      // Then
+      expect(latest().experiences[1].earlierPositions).toEqual([]);
+    });
+  });
+
+  describe('ExperienceTab in a CV', () => {
     it('moves a highlight up', async () => {
       // Given
       const user = userEvent.setup();
@@ -88,16 +110,21 @@ describe('editor tabs', () => {
       expect(latest().experiences[0].bullets).toEqual([second, first]);
     });
 
-    it('removes an earlier position', async () => {
+    it('shows the shared role details read-only and cannot add, remove or move roles', () => {
       // Given
-      const user = userEvent.setup();
-      const { latest } = renderTab(ExperienceTab, aResume());
+      const resume = aResume();
+      const [experience] = resume.experiences;
 
       // When
-      await user.click(screen.getByRole('button', { name: 'Remove earlier role 1' }));
+      renderTab(ExperienceTab, resume);
 
       // Then
-      expect(latest().experiences[1].earlierPositions).toEqual([]);
+      expect(screen.getByRole('heading', { name: experience.role })).toBeVisible();
+      expect(screen.getByText(new RegExp(experience.company))).toBeVisible();
+      expect(screen.queryByRole('textbox', { name: 'Role' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Add Experience' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Remove Experience/ })).toBeNull();
+      expect(screen.getByRole('link', { name: 'Settings → Experience' })).toHaveAttribute('href', '/settings/experience');
     });
   });
 

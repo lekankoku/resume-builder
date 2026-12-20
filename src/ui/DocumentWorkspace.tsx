@@ -5,6 +5,7 @@ import { CoverLetter, updateCoverLetterField } from '../domain/coverLetter/Cover
 import { LANGUAGE_NAMES } from '../domain/resume/documentLanguage';
 import { Resume } from '../domain/resume/Resume';
 import { applyProfile } from '../domain/resume/resumeOperations';
+import { applyRoles } from '../domain/resume/roles';
 import { useApplicationContext } from './applications/ApplicationPage';
 import { buttonClass, primaryButtonClass } from './applications/ApplicationsView';
 import { PreviewWithSuggestions, SuggestionScope } from './applications/SuggestionsPanel';
@@ -20,13 +21,13 @@ import ResumeDocument from './preview/ResumeDocument';
 import { useToast } from './shell/Toast';
 
 const SidePanel: React.FC<{ scope: SuggestionScope; preview: React.ReactNode; pageCount?: number | null }> = ({ scope, preview, pageCount }) => {
-  const { application, actions, ai, jobBank, onRememberAnswers } = useApplicationContext();
+  const { application, actions, roles, ai, jobBank, onRememberAnswers } = useApplicationContext();
   return (
     <PreviewWithSuggestions
       scope={scope}
       preview={preview}
       job={application}
-      state={{ resume: application.resume, coverLetter: application.coverLetter, suggestions: application.suggestions ?? null }}
+      state={{ resume: applyRoles(application.resume, roles), coverLetter: application.coverLetter, suggestions: application.suggestions ?? null }}
       ai={ai}
       jobBank={jobBank}
       jobDescriptionAt={{ label: 'Overview', to: `/applications/${application.id}/overview` }}
@@ -34,7 +35,7 @@ const SidePanel: React.FC<{ scope: SuggestionScope; preview: React.ReactNode; pa
       onUpdate={(change) =>
         actions.update(application.id, (a) => ({
           ...a,
-          ...change({ resume: a.resume, coverLetter: a.coverLetter, suggestions: a.suggestions ?? null }),
+          ...change({ resume: applyRoles(a.resume, roles), coverLetter: a.coverLetter, suggestions: a.suggestions ?? null }),
         }))
       }
       onRememberAnswers={onRememberAnswers}
@@ -43,7 +44,7 @@ const SidePanel: React.FC<{ scope: SuggestionScope; preview: React.ReactNode; pa
 };
 
 export const TranslateBanner: React.FC = () => {
-  const { application, actions, ai, profile } = useApplicationContext();
+  const { application, actions, ai, profile, roles } = useApplicationContext();
   const notify = useToast();
   const [translating, setTranslating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +56,7 @@ export const TranslateBanner: React.FC = () => {
   const translate = async () => {
     setTranslating(true);
     setError(null);
-    const source = { resume: application.resume, coverLetter: application.coverLetter };
+    const source = { resume: applyRoles(application.resume, roles), coverLetter: application.coverLetter };
     try {
       const { texts } = await ai.translate({ company: application.company, role: application.role, texts: translatableTexts(source, profile), language });
       actions.update(application.id, (a) => translateApplication(a, source, profile, texts, language, new Date(), crypto.randomUUID()));
@@ -86,19 +87,19 @@ export const TranslateBanner: React.FC = () => {
 };
 
 const useApplicationDocuments = () => {
-  const { application, actions, profile } = useApplicationContext();
+  const { application, actions, profile, roles } = useApplicationContext();
   const notify = useToast();
   const { id } = application;
   const setResume = (resume: Resume) => actions.update(id, (a) => ({ ...a, resume }));
 
   const resumeActions = useMemo(
-    () => createResumeActions((change) => actions.update(id, (a) => ({ ...a, resume: change(a.resume) }))),
-    [id],
+    () => createResumeActions((change) => actions.update(id, (a) => ({ ...a, resume: change(applyRoles(a.resume, roles)) }))),
+    [id, roles],
   );
 
   return {
     application,
-    resume: applyProfile(application.resume, profile),
+    resume: applyRoles(applyProfile(application.resume, profile), roles),
     resumeActions: withRemovalUndo(resumeActions, application.resume, setResume, notify),
     setResume,
     onCoverLetterFieldChange: (field: keyof CoverLetter, value: string) =>

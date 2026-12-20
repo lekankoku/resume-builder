@@ -6,7 +6,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { AiClient, DocumentClient, StoredDocument } from '../../application/ports/repositories';
 import { UsageReport } from '../../domain/application/cvGeneration';
 import { CandidateFacts, createCandidateFacts } from '../../domain/candidate/CandidateFacts';
-import { AiUsageSettings, CvFactsSettings, CvGuideSettings, JobBankSettings, WorkAuthorizationSettings } from './SettingsView';
+import { Role } from '../../domain/resume/Resume';
+import { rolesFrom } from '../../domain/resume/roles';
+import { aResume } from '../../testing/resumeFixture';
+import { AiUsageSettings, CvFactsSettings, CvGuideSettings, ExperienceSettings, JobBankSettings, WorkAuthorizationSettings } from './SettingsView';
 
 const JobBankHarness = ({ onChange }: { onChange: (value: string) => void }) => {
   const [jobBank, setJobBank] = useState('');
@@ -40,6 +43,49 @@ const factsHarness = (Component: typeof CvFactsSettings, initial: CandidateFacts
 };
 
 describe('Settings', () => {
+  describe('ExperienceSettings', () => {
+    const renderRoles = (initial: Role[]) => {
+      const latest = { current: initial };
+      const Harness = () => {
+        const [roles, setRoles] = useState(initial);
+        latest.current = roles;
+        return <ExperienceSettings roles={roles} onChange={setRoles} />;
+      };
+      render(<Harness />);
+      return latest;
+    };
+
+    it('edits a shared role and keeps its id', async () => {
+      // Given
+      const user = userEvent.setup();
+      const roles = rolesFrom(aResume().experiences, () => crypto.randomUUID());
+      const latest = renderRoles(roles);
+      const title = crypto.randomUUID();
+
+      // When
+      const [role] = screen.getAllByRole('textbox', { name: 'Role' });
+      await user.clear(role);
+      await user.type(role, title);
+
+      // Then
+      expect(latest.current[0]).toEqual({ ...roles[0], role: title });
+    });
+
+    it('adds a role with its own id and no bullets', async () => {
+      // Given
+      const user = userEvent.setup();
+      const latest = renderRoles([]);
+
+      // When
+      await user.click(screen.getByRole('button', { name: 'Add Experience' }));
+
+      // Then
+      expect(latest.current).toEqual([expect.objectContaining({ roleId: expect.any(String) })]);
+      expect(latest.current[0]).not.toHaveProperty('bullets');
+      expect(screen.queryByText('Highlights')).toBeNull();
+    });
+  });
+
   describe('WorkAuthorizationSettings', () => {
     it('asks for the permit only when holding one and saves both', async () => {
       // Given

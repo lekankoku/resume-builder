@@ -6,7 +6,7 @@ import { createBlankCv, CvSource, detailErrors, isWebUrl, JobApplication } from 
 import { RememberedAnswer } from '../../domain/candidate/CandidateFacts';
 import { compareCv } from '../../domain/resume/cvDiff';
 import { resumeDocumentTitle } from '../../domain/resume/documentTitle';
-import { Profile } from '../../domain/resume/Resume';
+import { Profile, Role } from '../../domain/resume/Resume';
 import { applyProfile } from '../../domain/resume/resumeOperations';
 import { ApplicationActions } from '../hooks/useApplications';
 import PageHeader from '../shell/PageHeader';
@@ -18,6 +18,7 @@ export interface ApplicationContext {
   application: JobApplication;
   actions: ApplicationActions;
   profile: Profile;
+  roles: Role[];
   stages: string[];
   ai: AiClient;
   jobBank: string;
@@ -38,6 +39,7 @@ const ApplicationPage: React.FC<Omit<ApplicationContext, 'application'> & { appl
   applications,
   actions,
   profile,
+  roles,
   stages,
   ai,
   jobBank,
@@ -105,7 +107,7 @@ const ApplicationPage: React.FC<Omit<ApplicationContext, 'application'> & { appl
           onAdd={(source) => actions.attachCv(application.id, source)}
         />
       ) : (
-        <Outlet context={{ application, actions, profile, stages, ai, jobBank, onRememberAnswers } satisfies ApplicationContext} />
+        <Outlet context={{ application, actions, profile, roles, stages, ai, jobBank, onRememberAnswers } satisfies ApplicationContext} />
       )}
     </div>
   );

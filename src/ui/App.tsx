@@ -20,6 +20,7 @@ import { useDrafts } from './hooks/useDrafts';
 import { useJobBank } from './hooks/useJobBank';
 import { useLeads } from './hooks/useLeads';
 import { DocumentPageSkeleton } from './shell/Skeleton';
+import { useExperience } from './hooks/useExperience';
 import { useProfile } from './hooks/useProfile';
 import { useStages } from './hooks/useStages';
 import SettingsView, {
@@ -27,6 +28,7 @@ import SettingsView, {
   CvFactsSettings,
   CvGuideSettings,
   JobBankSettings,
+  ExperienceSettings,
   ProfileSettings,
   StageSettings,
   WorkAuthorizationSettings,
@@ -50,6 +52,7 @@ const App: React.FC<AppProps> = ({ repositories, documents, ai, saveStatus, onRe
   const { drafts, save: saveDraft, remove: removeDraft } = useDrafts(repositories.drafts);
   const { leads, add: addLead, remove: removeLead, removeForPosting, restore: restoreLeads } = useLeads(repositories.leads);
   const { profile, updateField: updateProfileField } = useProfile(repositories.profile);
+  const { roles, setRoles } = useExperience(repositories.experience);
   const { jobBank, setJobBank } = useJobBank(repositories.jobBank);
   const { facts, setFacts } = useCandidateFacts(repositories.facts);
   const { cvGuide, setCvGuide } = useCvGuide(repositories.cvGuide);
@@ -105,6 +108,7 @@ const App: React.FC<AppProps> = ({ repositories, documents, ai, saveStatus, onRe
       applications={applications}
       stages={stages}
       profile={profile}
+      roles={roles}
       jobBank={jobBank}
       ai={ai}
       draft={draft}
@@ -144,6 +148,7 @@ const App: React.FC<AppProps> = ({ repositories, documents, ai, saveStatus, onRe
               applications={applications}
               actions={actions}
               profile={profile}
+              roles={roles}
               stages={stages}
               ai={ai}
               jobBank={jobBank}
@@ -170,6 +175,7 @@ const App: React.FC<AppProps> = ({ repositories, documents, ai, saveStatus, onRe
               </>
             }
           />
+          <Route path="experience" element={<ExperienceSettings roles={roles} onChange={setRoles} />} />
           <Route
             path="stages"
             element={
@@ -189,14 +195,14 @@ const App: React.FC<AppProps> = ({ repositories, documents, ai, saveStatus, onRe
       </Route>
       <Route path="applications/:id/preview/:doc" element={
           <Suspense fallback={<DocumentPageSkeleton label="Loading preview" />}>
-            <PreviewPage applications={applications} profile={profile} />
+            <PreviewPage applications={applications} profile={profile} roles={roles} />
           </Suspense>
         } />
       <Route
         path="applications/:id/versions/:versionId/preview/:doc"
         element={
           <Suspense fallback={<DocumentPageSkeleton label="Loading preview" />}>
-            <PreviewPage applications={applications} profile={profile} />
+            <PreviewPage applications={applications} profile={profile} roles={roles} />
           </Suspense>
         }
       />

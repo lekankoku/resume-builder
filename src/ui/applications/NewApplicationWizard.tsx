@@ -17,8 +17,9 @@ import {
 } from '../../domain/application/JobApplication';
 import { CoverLetter, updateCoverLetterField } from '../../domain/coverLetter/CoverLetter';
 import { LANGUAGE_NAMES } from '../../domain/resume/documentLanguage';
-import { Profile, Resume } from '../../domain/resume/Resume';
+import { Profile, Resume, Role } from '../../domain/resume/Resume';
 import { applyProfile } from '../../domain/resume/resumeOperations';
+import { applyRoles } from '../../domain/resume/roles';
 import { EditorSection, TABS } from '../editor/EditorView';
 import { useCvFit } from '../hooks/useCvFit';
 import { ResumeActions, useResume, withRemovalUndo } from '../hooks/useResume';
@@ -36,6 +37,7 @@ interface Props {
   applications: JobApplication[];
   stages: string[];
   profile: Profile;
+  roles: Role[];
   jobBank: string;
   ai: AiClient;
   draft?: ApplicationDraft;
@@ -81,6 +83,7 @@ const NewApplicationWizard: React.FC<Props> = ({
   applications,
   stages,
   profile,
+  roles,
   jobBank,
   ai,
   draft,
@@ -99,7 +102,7 @@ const NewApplicationWizard: React.FC<Props> = ({
   const [jsonInput, setJsonInput] = useState(draft?.jsonInput ?? '');
   const [cvKey, setCvKey] = useState<string | null>(draft?.cvKey ?? null);
   const [resumeRepository] = useState<ResumeRepository>(() => ({
-    load: () => draft?.resume ?? createBlankCv(new Date()).resume,
+    load: () => applyRoles(draft?.resume ?? createBlankCv(new Date()).resume, roles),
     save: () => {},
   }));
   const { resume, setResume, actions } = useResume(resumeRepository);
@@ -178,7 +181,7 @@ const NewApplicationWizard: React.FC<Props> = ({
   const startDraft = () => {
     if (chosenKey === cvKey) return;
     const cv = cvStart === 'reuse' && sourceApplication ? sourceApplication : createBlankCv(new Date());
-    setResume(cvStart === 'json' ? resumeFromJson(jsonInput) : structuredClone(cv.resume));
+    setResume(applyRoles(cvStart === 'json' ? resumeFromJson(jsonInput) : structuredClone(cv.resume), roles));
     setCoverLetter(structuredClone(cv.coverLetter));
     setSuggestions(null);
     setCvKey(chosenKey);
@@ -208,7 +211,7 @@ const NewApplicationWizard: React.FC<Props> = ({
     onStepChange(draft.id, target);
   };
 
-  const displayedResume = applyProfile(resume, profile);
+  const displayedResume = applyRoles(applyProfile(resume, profile), roles);
 
   return (
     <div className="max-w-[1600px]">

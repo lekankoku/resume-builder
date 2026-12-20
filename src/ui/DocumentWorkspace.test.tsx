@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AiClient } from '../application/ports/repositories';
 import { createApplication, createBlankCv, JobApplication } from '../domain/application/JobApplication';
 import { createCoverLetter } from '../domain/coverLetter/CoverLetter';
+import { rolesFrom } from '../domain/resume/roles';
 import { aResume } from '../testing/resumeFixture';
 import ApplicationPage from './applications/ApplicationPage';
 import { TranslateBanner } from './DocumentWorkspace';
@@ -28,6 +29,7 @@ const anApplication = (overrides: Partial<JobApplication> = {}): JobApplication 
 
 const renderBanner = (application: JobApplication, translate: AiClient['translate'] = vi.fn()) => {
   const latest = { current: application };
+  const roles = rolesFrom(application.resume.experiences, uuid);
   const Harness = () => {
     const [current, setCurrent] = useState(application);
     latest.current = current;
@@ -41,6 +43,7 @@ const renderBanner = (application: JobApplication, translate: AiClient['translat
               applications={[current]}
               actions={actions}
               profile={createBlankCv(new Date()).resume.personal}
+              roles={roles}
               stages={['Applied']}
               ai={{ suggest: vi.fn(), translate, usage: vi.fn() }}
               jobBank=""

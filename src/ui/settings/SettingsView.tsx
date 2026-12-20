@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, Upload } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { AiClient, DocumentClient, StoredDocument } from '../../application/ports/repositories';
 import { formatUsd, UsageReport } from '../../domain/application/cvGeneration';
-import { JobApplication } from '../../domain/application/JobApplication';
+import { createBlankCv, JobApplication } from '../../domain/application/JobApplication';
 import {
   addFact,
   CandidateFacts,
@@ -14,7 +14,10 @@ import {
   WorkAuthorization,
 } from '../../domain/candidate/CandidateFacts';
 import { isStageInUse } from '../../domain/application/stages';
-import { Profile } from '../../domain/resume/Resume';
+import { Experience, Profile, Resume, Role } from '../../domain/resume/Resume';
+import { asExperiences, rolesFrom } from '../../domain/resume/roles';
+import ExperienceTab from '../editor/tabs/ExperienceTab';
+import { createResumeActions } from '../hooks/useResume';
 import { buttonClass, inputClass, labelClass, primaryButtonClass } from '../applications/ApplicationsView';
 import PageHeader from '../shell/PageHeader';
 import { Loading, Skeleton } from '../shell/Skeleton';
@@ -45,6 +48,7 @@ const PROFILE_INPUTS: Partial<Record<keyof Profile, { type: string; autoComplete
 
 const SECTIONS = [
   { to: 'profile', label: 'Profile' },
+  { to: 'experience', label: 'Experience' },
   { to: 'stages', label: 'Stages' },
   { to: 'job-bank', label: 'Job bank' },
   { to: 'cv-facts', label: 'CV facts' },
@@ -96,6 +100,27 @@ export const ProfileSettings: React.FC<{
     </div>
   </section>
 );
+
+export const ExperienceSettings: React.FC<{
+  roles: Role[];
+  onChange: (change: (roles: Role[]) => Role[]) => void;
+}> = ({ roles, onChange }) => {
+  const actions = useMemo(
+    () =>
+      createResumeActions((change) =>
+        onChange((current) => rolesFrom(change(withExperiences(asExperiences(current))).experiences, () => crypto.randomUUID())),
+      ),
+    [],
+  );
+  return (
+    <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+      <p className="text-sm text-slate-500">Used on every CV. Each application keeps its own highlights for each role.</p>
+      <ExperienceTab resume={withExperiences(asExperiences(roles))} actions={actions} mode="roles" />
+    </section>
+  );
+};
+
+const withExperiences = (experiences: Experience[]): Resume => ({ ...createBlankCv(new Date()).resume, experiences });
 
 export const StageSettings: React.FC<{
   stages: string[];
