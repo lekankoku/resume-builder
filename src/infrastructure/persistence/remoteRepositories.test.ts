@@ -37,7 +37,7 @@ describe('remoteRepositories', () => {
 
     it('starts the shared roles from the newest application with a CV when none are saved', () => {
       const anApplication = () =>
-        createApplication({ company: '', role: '', postingUrl: '', appliedOn: '', notes: '' }, { resume: aResume(), coverLetter: createBlankCv(new Date()).coverLetter }, '', new Date(), crypto.randomUUID());
+        createApplication({ company: '', role: '', postingUrl: '', appliedOn: '', notes: '' }, { resume: aResume(), coverLetter: createBlankCv().coverLetter }, '', new Date(), crypto.randomUUID());
       const [older, newest] = [anApplication(), anApplication()];
 
       const { repositories } = createRemoteRepositories({ applications: [older, newest] }, aClient(), aProfile());
@@ -75,7 +75,7 @@ describe('remoteRepositories', () => {
       return { ...resume, education: resume.education.map(({ bullets, ...education }) => education) };
     };
     const anOldCoverLetter = () => {
-      const { subject, ...letter } = createBlankCv(new Date()).coverLetter;
+      const { subject, ...letter } = createBlankCv().coverLetter;
       return letter;
     };
 
@@ -119,7 +119,7 @@ describe('remoteRepositories', () => {
     });
 
     it('gives applications without suggestions an empty suggestion set', () => {
-      const application = { id: crypto.randomUUID(), ...createBlankCv(new Date()), versions: [] } as unknown as JobApplication;
+      const application = { id: crypto.randomUUID(), ...createBlankCv(), versions: [] } as unknown as JobApplication;
 
       const { repositories } = createRemoteRepositories({ applications: [application] }, aClient(), aProfile());
 

@@ -16,7 +16,7 @@ const uuid = () => crypto.randomUUID();
 const anApplication = (overrides: Partial<JobApplication> = {}): JobApplication => ({
   ...createApplication(
     { company: uuid(), role: uuid(), postingUrl: '', appliedOn: '2026-10-26', notes: '', jobDescription: uuid() },
-    { resume: aResume(), coverLetter: { ...createCoverLetter(new Date()), body: uuid() } },
+    { resume: aResume(), coverLetter: { ...createCoverLetter(), body: uuid() } },
     'Applied',
     new Date(),
     uuid(),

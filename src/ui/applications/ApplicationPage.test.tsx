@@ -14,7 +14,7 @@ const uuid = () => crypto.randomUUID();
 const anApplication = (withCv: boolean) =>
   createApplication(
     { company: uuid(), role: uuid(), postingUrl: '', appliedOn: '2026-10-29', notes: '' },
-    withCv ? { resume: aResume(), coverLetter: createCoverLetter(new Date()) } : null,
+    withCv ? { resume: aResume(), coverLetter: createCoverLetter() } : null,
     'Interviewing',
     new Date(),
     uuid(),
@@ -31,7 +31,7 @@ const renderPage = (applications: JobApplication[], path: string) => {
             <ApplicationPage
               applications={applications}
               actions={actions}
-              profile={createBlankCv(new Date()).resume.personal}
+              profile={createBlankCv().resume.personal}
               stages={['Interviewing']}
               ai={{ suggest: vi.fn(), usage: vi.fn() }}
               jobBank=""
@@ -99,7 +99,7 @@ describe('ApplicationPage without a CV', () => {
     await user.click(screen.getByRole('button', { name: /Add CV/ }));
 
     // Then
-    expect(actions.attachCv).toHaveBeenCalledWith(application.id, expect.objectContaining({ resume: createBlankCv(new Date()).resume }));
+    expect(actions.attachCv).toHaveBeenCalledWith(application.id, expect.objectContaining({ resume: createBlankCv().resume }));
   });
 
   it('shows the CV editor once the application has a CV', () => {

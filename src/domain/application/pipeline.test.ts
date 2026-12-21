@@ -18,7 +18,7 @@ const uuid = () => crypto.randomUUID();
 const anApplication = (stage: string, appliedOn = '', createdAt = new Date()): JobApplication =>
   createApplication(
     { company: uuid(), role: uuid(), postingUrl: '', appliedOn, notes: '' },
-    { resume: aResume(), coverLetter: createCoverLetter(createdAt) },
+    { resume: aResume(), coverLetter: createCoverLetter() },
     stage,
     createdAt,
     uuid(),

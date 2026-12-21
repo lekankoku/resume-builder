@@ -16,18 +16,6 @@ const CoverLetterTab: React.FC<Props> = ({ coverLetter, onFieldChange, targetCom
       <p className="text-sm text-slate-500 mt-2">Create a professional cover letter to accompany your resume.</p>
     </div>
     <div className="space-y-6">
-      <div className="space-y-1">
-        <label htmlFor="cover-letter-date" className="text-sm font-medium text-slate-700">Date</label>
-        <input
-          id="cover-letter-date"
-          type="text"
-          className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-accent/30 focus:border-accent outline-none"
-          value={coverLetter.date}
-          onChange={(e) => onFieldChange('date', e.target.value)}
-          placeholder="January 6, 2026"
-        />
-      </div>
-
       <div className="space-y-4 p-4 bg-slate-50 rounded-xl">
         <h3 className="text-sm font-semibold text-slate-900">Recipient</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

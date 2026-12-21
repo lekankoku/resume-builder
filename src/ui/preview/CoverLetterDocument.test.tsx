@@ -6,25 +6,16 @@ import { aResume } from '../../testing/resumeFixture';
 import CoverLetterDocument from './CoverLetterDocument';
 
 describe('CoverLetterDocument', () => {
-  it('shows the date the German way for a German application', () => {
+  it('shows the subject without a date line', () => {
     // Given
-    const coverLetter = createCoverLetter(new Date(2026, 11, 19));
-
-    // When
-    render(<CoverLetterDocument resume={aResume()} coverLetter={coverLetter} targetCompany="" language="de" />);
-
-    // Then
-    expect(screen.getByText('19. Dezember 2026')).toBeVisible();
-  });
-
-  it('shows the date as saved for an English application', () => {
-    // Given
-    const coverLetter = createCoverLetter(new Date(2026, 11, 19));
+    const subject = crypto.randomUUID();
+    const coverLetter = { ...createCoverLetter(), subject };
 
     // When
     render(<CoverLetterDocument resume={aResume()} coverLetter={coverLetter} targetCompany="" />);
 
     // Then
-    expect(screen.getByText('December 19, 2026')).toBeVisible();
+    expect(screen.getByText(subject)).toBeVisible();
+    expect(screen.queryByText(/\b(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b/)).toBeNull();
   });
 });

@@ -102,12 +102,12 @@ const NewApplicationWizard: React.FC<Props> = ({
   const [jsonInput, setJsonInput] = useState(draft?.jsonInput ?? '');
   const [cvKey, setCvKey] = useState<string | null>(draft?.cvKey ?? null);
   const [resumeRepository] = useState<ResumeRepository>(() => ({
-    load: () => applyRoles(draft?.resume ?? createBlankCv(new Date()).resume, roles),
+    load: () => applyRoles(draft?.resume ?? createBlankCv().resume, roles),
     save: () => {},
   }));
   const { resume, setResume, actions } = useResume(resumeRepository);
   const notify = useToast();
-  const [coverLetter, setCoverLetter] = useState<CoverLetter>(() => draft?.coverLetter ?? createBlankCv(new Date()).coverLetter);
+  const [coverLetter, setCoverLetter] = useState<CoverLetter>(() => draft?.coverLetter ?? createBlankCv().coverLetter);
   const [suggestions, setSuggestions] = useState<SuggestionSet | null>(draft?.suggestions ?? null);
 
   const steps = cvStart === 'none' ? STEPS.filter((s) => s.id !== 'review') : STEPS;
@@ -180,7 +180,7 @@ const NewApplicationWizard: React.FC<Props> = ({
 
   const startDraft = () => {
     if (chosenKey === cvKey) return;
-    const cv = cvStart === 'reuse' && sourceApplication ? sourceApplication : createBlankCv(new Date());
+    const cv = cvStart === 'reuse' && sourceApplication ? sourceApplication : createBlankCv();
     setResume(applyRoles(cvStart === 'json' ? resumeFromJson(jsonInput) : structuredClone(cv.resume), roles));
     setCoverLetter(structuredClone(cv.coverLetter));
     setSuggestions(null);
@@ -497,7 +497,7 @@ const ReviewStep: React.FC<{
           preview={
             open === 'coverLetter' ? (
               <LivePreview title="Cover letter preview">
-                <CoverLetterDocument resume={resume} coverLetter={coverLetter} targetCompany={company} language={language} />
+                <CoverLetterDocument resume={resume} coverLetter={coverLetter} targetCompany={company} />
               </LivePreview>
             ) : (
               <LivePreview title="CV preview" status={<PageCount fit={fit} />}>

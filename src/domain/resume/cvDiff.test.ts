@@ -36,7 +36,7 @@ describe('cvDiff', () => {
   });
 
   describe('compareCv', () => {
-    const aCv = () => ({ resume: aResume(), coverLetter: { ...createCoverLetter(new Date()), body: uuid() } });
+    const aCv = () => ({ resume: aResume(), coverLetter: { ...createCoverLetter(), body: uuid() } });
 
     it('reports no changes for an identical CV', () => {
       const cv = aCv();

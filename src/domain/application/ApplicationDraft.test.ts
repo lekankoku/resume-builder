@@ -15,7 +15,7 @@ const aDraft = (id: string = uuid()): ApplicationDraft => ({
   jsonInput: '',
   cvKey: null,
   resume: aResume(),
-  coverLetter: createCoverLetter(new Date()),
+  coverLetter: createCoverLetter(),
 });
 
 describe('ApplicationDraft', () => {

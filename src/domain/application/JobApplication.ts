@@ -58,7 +58,7 @@ export const withApplicationDefaults = (application: JobApplication): JobApplica
   })),
 });
 
-export const createBlankCv = (now: Date): CvSource => ({
+export const createBlankCv = (): CvSource => ({
   resume: {
     personal: {
       name: '',
@@ -85,7 +85,7 @@ export const createBlankCv = (now: Date): CvSource => ({
     references: [],
     crossFunctional: { title: '', bullets: [] },
   },
-  coverLetter: createCoverLetter(now),
+  coverLetter: createCoverLetter(),
 });
 
 export const createApplication = (
@@ -99,7 +99,7 @@ export const createApplication = (
   id,
   stage,
   stageHistory: [{ stage, changedAt: now.toISOString() }],
-  ...attachCv(source ?? createBlankCv(now)),
+  ...attachCv(source ?? createBlankCv()),
   versions: [],
   hasCv: source !== null,
 });

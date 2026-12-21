@@ -28,7 +28,7 @@ const aDraft = (overrides: Partial<ApplicationDraft> = {}): ApplicationDraft => 
   sourceId: '',
   jsonInput: '',
   cvKey: null,
-  ...createBlankCv(new Date()),
+  ...createBlankCv(),
   ...overrides,
 });
 
@@ -60,7 +60,7 @@ const renderWizard = ({
       <NewApplicationWizard
         applications={applications}
         stages={['Applied']}
-        profile={createBlankCv(new Date()).resume.personal}
+        profile={createBlankCv().resume.personal}
         roles={roles}
         jobBank={crypto.randomUUID()}
         ai={{ suggest, usage: vi.fn() }}
@@ -190,7 +190,7 @@ describe('NewApplicationWizard', () => {
     it('cannot be reused as the CV for another application', async () => {
       // Given
       const user = userEvent.setup();
-      const withCv = createApplication(aDraft().details, createBlankCv(new Date()), 'Applied', new Date(), crypto.randomUUID());
+      const withCv = createApplication(aDraft().details, createBlankCv(), 'Applied', new Date(), crypto.randomUUID());
       const withoutCv = createApplication(aDraft().details, null, 'Applied', new Date(), crypto.randomUUID());
       renderWizard({ applications: [withoutCv, withCv] });
 

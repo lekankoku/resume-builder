@@ -171,7 +171,7 @@ export const CoverLetterTab: React.FC = () => {
             scope="coverLetter"
             preview={
               <LivePreview title="Cover letter preview" printViewHref={`/applications/${application.id}/preview/cover-letter`}>
-                <CoverLetterDocument resume={resume} coverLetter={application.coverLetter} targetCompany={application.company} language={application.language} />
+                <CoverLetterDocument resume={resume} coverLetter={application.coverLetter} targetCompany={application.company} />
               </LivePreview>
             }
           />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localizeLetterDate, localizePeriod, localizeValue } from './documentLanguage';
+import { localizePeriod, localizeValue } from './documentLanguage';
 
 describe('documentLanguage', () => {
   describe('localizePeriod', () => {
@@ -36,32 +36,6 @@ describe('documentLanguage', () => {
 
       // Then
       expect(period).toBe(text);
-    });
-  });
-
-  describe('localizeLetterDate', () => {
-    it('formats an English letter date the German way', () => {
-      // Given / When
-      const date = localizeLetterDate('December 19, 2026', 'de');
-
-      // Then
-      expect(date).toBe('19. Dezember 2026');
-    });
-
-    it('keeps the date unchanged in English', () => {
-      // Given / When
-      const date = localizeLetterDate('December 19, 2026', 'en');
-
-      // Then
-      expect(date).toBe('December 19, 2026');
-    });
-
-    it('keeps a date the candidate wrote in another format', () => {
-      // Given / When
-      const date = localizeLetterDate('19.12.2026', 'de');
-
-      // Then
-      expect(date).toBe('19.12.2026');
     });
   });
 

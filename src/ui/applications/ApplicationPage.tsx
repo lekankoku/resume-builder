@@ -135,7 +135,7 @@ const AddCvPanel: React.FC<{ sources: JobApplication[]; onAdd: (source: CvSource
         </select>
       </div>
       <button
-        onClick={() => onAdd(source ? { resume: source.resume, coverLetter: source.coverLetter } : createBlankCv(new Date()))}
+        onClick={() => onAdd(source ? { resume: source.resume, coverLetter: source.coverLetter } : createBlankCv())}
         className={primaryButtonClass}
       >
         Add CV <Plus size={14} />

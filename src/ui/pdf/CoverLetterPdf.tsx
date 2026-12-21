@@ -2,7 +2,7 @@ import React from 'react';
 import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { CoverLetter } from '../../domain/coverLetter/CoverLetter';
 import { displayUrl } from '../../domain/resume/contactFormat';
-import { DocumentLanguage, localizeLetterDate } from '../../domain/resume/documentLanguage';
+import { DocumentLanguage } from '../../domain/resume/documentLanguage';
 import { coverLetterDocumentTitle } from '../../domain/resume/documentTitle';
 import { Resume } from '../../domain/resume/Resume';
 import PageFooter from './PageFooter';
@@ -13,7 +13,6 @@ const styles = StyleSheet.create({
   header: { borderBottomWidth: 1.5, borderBottomColor: colors.ink, paddingBottom: 12, marginBottom: 28 },
   name: { fontWeight: 700, fontSize: 24, color: colors.ink, marginBottom: 6 },
   contact: { fontSize: 8.5, color: colors.body },
-  date: { fontWeight: 700, marginBottom: 14 },
   recipient: { marginBottom: 24 },
   bold: { fontWeight: 700 },
   company: { fontWeight: 700, color: colors.accent },
@@ -46,7 +45,6 @@ const CoverLetterPdf: React.FC<Props> = ({
           </Text>
         </View>
 
-        <Text style={styles.date}>{localizeLetterDate(coverLetter.date, language)}</Text>
         <View style={styles.recipient}>
           {coverLetter.recipientName && <Text style={styles.bold}>{coverLetter.recipientName}</Text>}
           {coverLetter.recipientTitle && <Text>{coverLetter.recipientTitle}</Text>}

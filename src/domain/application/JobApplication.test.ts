@@ -26,17 +26,15 @@ const someDetails = (): ApplicationDetails => ({
   notes: uuid(),
 });
 
-const aCoverLetter = () => ({ ...createCoverLetter(new Date(2026, 0, 6)), body: uuid() });
+const aCoverLetter = () => ({ ...createCoverLetter(), body: uuid() });
 
 const anApplication = (): JobApplication =>
   createApplication(someDetails(), { resume: aResume(), coverLetter: aCoverLetter() }, uuid(), new Date(2026, 0, 1), uuid());
 
 describe('JobApplication', () => {
   describe('createBlankCv', () => {
-    it('has no CV content and an empty cover letter dated now', () => {
-      const now = new Date(2026, 4, 7);
-
-      const { resume, coverLetter } = createBlankCv(now);
+    it('has no CV content and an empty cover letter', () => {
+      const { resume, coverLetter } = createBlankCv();
 
       expect(Object.values(resume.personal).every((value) => value === '')).toBe(true);
       expect([
@@ -49,7 +47,7 @@ describe('JobApplication', () => {
         resume.references,
         resume.crossFunctional.bullets,
       ]).toEqual(Array(8).fill([]));
-      expect(coverLetter).toEqual(createCoverLetter(now));
+      expect(coverLetter).toEqual(createCoverLetter());
     });
   });
 
@@ -99,7 +97,7 @@ describe('JobApplication', () => {
       const application = createApplication(someDetails(), null, uuid(), now, uuid());
 
       expect(application.hasCv).toBe(false);
-      expect(application.resume).toEqual(createBlankCv(now).resume);
+      expect(application.resume).toEqual(createBlankCv().resume);
       expect(application.suggestions).toBeNull();
     });
   });

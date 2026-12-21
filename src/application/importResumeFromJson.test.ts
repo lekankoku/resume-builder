@@ -32,7 +32,7 @@ describe('resumeFromJson', () => {
 
     const result = resumeFromJson(JSON.stringify({ personal: { name } }));
 
-    expect(result.personal).toEqual({ ...createBlankCv(new Date()).resume.personal, name });
+    expect(result.personal).toEqual({ ...createBlankCv().resume.personal, name });
     expect(result.experiences).toEqual([]);
     expect(result.crossFunctional).toEqual({ title: '', bullets: [] });
   });

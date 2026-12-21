@@ -20,7 +20,7 @@ const memory = <T,>(value: T) => ({ load: () => value, save: vi.fn() });
 const anApplication = (stage: string) =>
   createApplication(
     { company: uuid(), role: uuid(), postingUrl: '', appliedOn: '2026-10-29', notes: '' },
-    { resume: aResume(), coverLetter: createCoverLetter(new Date()) },
+    { resume: aResume(), coverLetter: createCoverLetter() },
     stage,
     new Date(),
     uuid(),
@@ -35,7 +35,7 @@ const aDraft = (): ApplicationDraft => ({
   sourceId: '',
   jsonInput: '',
   cvKey: null,
-  ...createBlankCv(new Date()),
+  ...createBlankCv(),
 });
 
 const renderApp = (
@@ -47,7 +47,7 @@ const renderApp = (
     stages: memory(stages),
     drafts: memory(drafts),
     leads: memory(leads),
-    profile: memory(createBlankCv(new Date()).resume.personal),
+    profile: memory(createBlankCv().resume.personal),
     experience: memory([]),
     jobBank: memory(''),
     facts: memory(createCandidateFacts()),

@@ -120,7 +120,7 @@ export const ExperienceSettings: React.FC<{
   );
 };
 
-const withExperiences = (experiences: Experience[]): Resume => ({ ...createBlankCv(new Date()).resume, experiences });
+const withExperiences = (experiences: Experience[]): Resume => ({ ...createBlankCv().resume, experiences });
 
 export const StageSettings: React.FC<{
   stages: string[];

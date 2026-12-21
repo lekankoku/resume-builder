@@ -77,7 +77,6 @@ const SECTIONS: { id: string; label: string; lines: (cv: Cv) => string[] }[] = [
     id: 'coverLetter',
     label: 'Cover Letter',
     lines: ({ coverLetter }) => [
-      `Date: ${coverLetter.date}`,
       `Subject: ${coverLetter.subject}`,
       `Recipient: ${coverLetter.recipientName}`,
       `Recipient title: ${coverLetter.recipientTitle}`,

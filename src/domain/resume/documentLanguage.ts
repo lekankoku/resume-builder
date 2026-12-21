@@ -85,11 +85,3 @@ const GERMAN_VALUES: Record<string, string> = { 'Full-time': 'Vollzeit', 'Part-t
 
 export const localizeValue = (value: string, language: DocumentLanguage): string =>
   language === 'de' ? (GERMAN_VALUES[value] ?? value) : value;
-
-const LETTER_DATE = new RegExp(`^(${MONTHS.join('|')}) (\\d{1,2}), (\\d{4})$`);
-
-export const localizeLetterDate = (date: string, language: DocumentLanguage): string => {
-  const match = LETTER_DATE.exec(date.trim());
-  if (language === 'en' || !match) return date;
-  return `${Number(match[2])}. ${germanWord(match[1])} ${match[3]}`;
-};

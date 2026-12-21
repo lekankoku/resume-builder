@@ -19,7 +19,7 @@ const uuid = () => crypto.randomUUID();
 const anApplication = (overrides: Partial<JobApplication> = {}): JobApplication => ({
   ...createApplication(
     { company: uuid(), role: uuid(), postingUrl: '', appliedOn: '2026-12-19', notes: '' },
-    { resume: aResume(), coverLetter: { ...createCoverLetter(new Date()), body: uuid() } },
+    { resume: aResume(), coverLetter: { ...createCoverLetter(), body: uuid() } },
     'Applied',
     new Date(),
     uuid(),
@@ -42,7 +42,7 @@ const renderBanner = (application: JobApplication, translate: AiClient['translat
             <ApplicationPage
               applications={[current]}
               actions={actions}
-              profile={createBlankCv(new Date()).resume.personal}
+              profile={createBlankCv().resume.personal}
               roles={roles}
               stages={['Applied']}
               ai={{ suggest: vi.fn(), translate, usage: vi.fn() }}

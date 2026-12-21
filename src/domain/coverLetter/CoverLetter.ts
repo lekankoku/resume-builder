@@ -3,18 +3,16 @@ export interface CoverLetter {
   recipientName: string;
   recipientTitle: string;
   companyAddress: string;
-  date: string;
   body: string;
 }
 
-export type StoredCoverLetter = Omit<CoverLetter, 'subject'> & { subject?: string };
+export type StoredCoverLetter = Omit<CoverLetter, 'subject'> & { subject?: string; date?: string };
 
-export const createCoverLetter = (now: Date): CoverLetter => ({
+export const createCoverLetter = (): CoverLetter => ({
   subject: '',
   recipientName: '',
   recipientTitle: '',
   companyAddress: '',
-  date: now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
   body: '',
 });
 
@@ -23,4 +21,4 @@ export const updateCoverLetterField = (letter: CoverLetter, field: keyof CoverLe
   [field]: value,
 });
 
-export const withCoverLetterDefaults = (letter: StoredCoverLetter): CoverLetter => ({ subject: '', ...letter });
+export const withCoverLetterDefaults = ({ date, ...letter }: StoredCoverLetter): CoverLetter => ({ subject: '', ...letter });

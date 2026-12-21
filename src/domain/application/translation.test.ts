@@ -11,7 +11,7 @@ const uuid = () => crypto.randomUUID();
 
 const aCv = () => ({
   resume: aResume(),
-  coverLetter: { ...createCoverLetter(new Date()), subject: uuid(), companyAddress: uuid(), body: `${uuid()}\n\n${uuid()}` },
+  coverLetter: { ...createCoverLetter(), subject: uuid(), companyAddress: uuid(), body: `${uuid()}\n\n${uuid()}` },
 });
 
 const aProfile = (): Profile => {
@@ -71,7 +71,7 @@ describe('translation', () => {
       const texts = translatableTexts(cv, profile);
 
       // Then
-      [profile.name, profile.email, profile.phone, profile.linkedin, experience.company, experience.period, cv.resume.references[0].name, cv.coverLetter.date].forEach((value) =>
+      [profile.name, profile.email, profile.phone, profile.linkedin, experience.company, experience.period, cv.resume.references[0].name].forEach((value) =>
         expect(texts).not.toContain(value),
       );
     });

@@ -13,7 +13,7 @@ const uuid = () => crypto.randomUUID();
 const anApplication = () =>
   createApplication(
     { company: uuid(), role: uuid(), postingUrl: `https://${uuid()}.com`, appliedOn: '', notes: uuid() },
-    { resume: aResume(), coverLetter: createCoverLetter(new Date()) },
+    { resume: aResume(), coverLetter: createCoverLetter() },
     uuid(),
     new Date(),
     uuid(),

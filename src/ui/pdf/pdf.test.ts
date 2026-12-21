@@ -92,7 +92,7 @@ describe('CoverLetterPdf', () => {
     renderToBuffer(
       createElement(CoverLetterPdf, {
         resume: aResume(),
-        coverLetter: { ...createCoverLetter(new Date()), body },
+        coverLetter: { ...createCoverLetter(), body },
         targetCompany: 'Acme',
       }),
     );
@@ -111,7 +111,7 @@ describe('CoverLetterPdf', () => {
     const pdf = await renderToBuffer(
       createElement(CoverLetterPdf, {
         resume: aResume(),
-        coverLetter: { ...createCoverLetter(new Date()), subject: 'Application for Engineer', body: 'Hello' },
+        coverLetter: { ...createCoverLetter(), subject: 'Application for Engineer', body: 'Hello' },
         targetCompany: 'Acme',
       }),
     );
@@ -127,7 +127,7 @@ describe('CoverLetterPdf', () => {
     const pdf = await renderToBuffer(
       createElement(CoverLetterPdf, {
         resume: aResume(),
-        coverLetter: { ...createCoverLetter(new Date()), body: 'Sehr geehrte Damen und Herren,\n\nMit freundlichen Grüßen' },
+        coverLetter: { ...createCoverLetter(), body: 'Sehr geehrte Damen und Herren,\n\nMit freundlichen Grüßen' },
         targetCompany: 'Acme',
         language: 'de',
       }),

@@ -18,7 +18,7 @@ const someDetails = (overrides: Partial<ApplicationDetails> = {}): ApplicationDe
 });
 
 const anApplication = (overrides: Partial<ApplicationDetails> = {}, stage = uuid()) =>
-  createApplication(someDetails(overrides), { resume: aResume(), coverLetter: createCoverLetter(new Date()) }, stage, new Date(), uuid());
+  createApplication(someDetails(overrides), { resume: aResume(), coverLetter: createCoverLetter() }, stage, new Date(), uuid());
 
 const aLead = (company: string = uuid()) => createJobLead({ company, role: uuid(), postingUrl: `https://${uuid()}.com` }, new Date(), uuid());
 
@@ -32,7 +32,7 @@ const aDraft = (overrides: Partial<ApplicationDetails> = {}): ApplicationDraft =
   jsonInput: '',
   cvKey: null,
   resume: aResume(),
-  coverLetter: createCoverLetter(new Date()),
+  coverLetter: createCoverLetter(),
 });
 
 const nothing = { applications: [], leads: [], drafts: [] };

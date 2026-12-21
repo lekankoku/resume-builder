@@ -10,6 +10,6 @@ export const resumeFromJson = (json: string): Resume => {
   if (typeof imported !== 'object' || imported === null || Array.isArray(imported)) {
     throw new Error('CV JSON must be an object');
   }
-  const blank = createBlankCv(new Date()).resume;
+  const blank = createBlankCv().resume;
   return withResumeDefaults({ ...blank, ...imported, personal: { ...blank.personal, ...imported.personal } });
 };

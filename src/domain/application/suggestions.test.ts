@@ -16,7 +16,7 @@ const uuid = () => crypto.randomUUID();
 
 const aCv = (): Cv => ({
   resume: aResume(),
-  coverLetter: { ...createCoverLetter(new Date()), subject: uuid(), body: `${uuid()}\n\n${uuid()}\n\n${uuid()}` },
+  coverLetter: { ...createCoverLetter(), subject: uuid(), body: `${uuid()}\n\n${uuid()}\n\n${uuid()}` },
 });
 
 const aSuggestion = (overrides: Partial<Suggestion>): Suggestion => ({
@@ -185,7 +185,7 @@ describe('suggestions', () => {
       });
 
       it('writes the first paragraph of an empty letter', () => {
-        const cv = { ...aCv(), coverLetter: createCoverLetter(new Date()) };
+        const cv = { ...aCv(), coverLetter: createCoverLetter() };
         const greeting = uuid();
 
         const result = applySuggestion(cv, aSuggestion({ action: 'add', section: 'coverLetter', field: 'body', after: greeting }));
@@ -194,7 +194,7 @@ describe('suggestions', () => {
       });
 
       it('fills an empty subject', () => {
-        const cv = { ...aCv(), coverLetter: createCoverLetter(new Date()) };
+        const cv = { ...aCv(), coverLetter: createCoverLetter() };
         const subject = uuid();
 
         const result = applySuggestion(cv, aSuggestion({ action: 'add', section: 'coverLetter', field: 'subject', after: subject }));
