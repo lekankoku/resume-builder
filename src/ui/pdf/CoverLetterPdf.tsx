@@ -1,7 +1,7 @@
 import React from 'react';
 import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { CoverLetter } from '../../domain/coverLetter/CoverLetter';
-import { displayUrl } from '../../domain/resume/contactFormat';
+import { displayUrl, goUrl } from '../../domain/resume/contactFormat';
 import { DocumentLanguage } from '../../domain/resume/documentLanguage';
 import { coverLetterDocumentTitle } from '../../domain/resume/documentTitle';
 import { Resume } from '../../domain/resume/Resume';
@@ -60,7 +60,7 @@ const CoverLetterPdf: React.FC<Props> = ({
           </Text>
         ))}
 
-        <PageFooter website={personal.website} />
+        <PageFooter website={personal.website} href={goUrl(personal.website, personal.website, 'home', targetCompany)} />
       </Page>
     </Document>
   );

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, StyleSheet, Text, View } from '@react-pdf/renderer';
-import { cleanUrl, displayUrl } from '../../domain/resume/contactFormat';
+import { displayUrl } from '../../domain/resume/contactFormat';
 import { A4_HEIGHT, colors, MARGIN } from './theme';
 
 const styles = StyleSheet.create({
@@ -15,9 +15,9 @@ const styles = StyleSheet.create({
   text: { fontSize: 7, color: colors.muted },
 });
 
-const PageFooter: React.FC<{ website: string }> = ({ website }) => (
+const PageFooter: React.FC<{ website: string; href: string }> = ({ website, href }) => (
   <View fixed style={styles.footer}>
-    <Link src={cleanUrl(website)} style={styles.text}>
+    <Link src={href} style={styles.text}>
       {displayUrl(website)}
     </Link>
     <Text style={styles.text} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />

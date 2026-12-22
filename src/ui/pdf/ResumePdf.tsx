@@ -1,6 +1,6 @@
 import React, { createContext, useContext } from 'react';
 import { Document, Image, Link, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
-import { cleanPhone, cleanUrl, displayUrl } from '../../domain/resume/contactFormat';
+import { cleanPhone, cleanUrl, displayUrl, goUrl, referenceDestination } from '../../domain/resume/contactFormat';
 import { DOCUMENT_LABELS, DocumentLanguage, localizePeriod, localizeValue } from '../../domain/resume/documentLanguage';
 import { resumeDocumentTitle } from '../../domain/resume/documentTitle';
 import { Resume } from '../../domain/resume/Resume';
@@ -311,9 +311,9 @@ const ResumePages: React.FC<Required<Omit<Props, 'density'>>> = ({ resume, targe
                   {personal.nationality ? <Contact label={labels.nationality}>{personal.nationality}</Contact> : null}
                 </View>
                 <View style={styles.contactColumn}>
-                  <Contact label="Web" href={cleanUrl(personal.website)}>{displayUrl(personal.website)}</Contact>
-                  <Contact label="LinkedIn" href={cleanUrl(personal.linkedin)}>{displayUrl(personal.linkedin)}</Contact>
-                  <Contact label="GitHub" href={cleanUrl(personal.github)}>{displayUrl(personal.github)}</Contact>
+                  <Contact label="Web" href={goUrl(personal.website, personal.website, 'home', targetCompany)}>{displayUrl(personal.website)}</Contact>
+                  <Contact label="LinkedIn" href={goUrl(personal.linkedin, personal.website, 'linkedin', targetCompany)}>{displayUrl(personal.linkedin)}</Contact>
+                  <Contact label="GitHub" href={goUrl(personal.github, personal.website, 'github', targetCompany)}>{displayUrl(personal.github)}</Contact>
                 </View>
               </View>
             </View>
@@ -372,7 +372,7 @@ const ResumePages: React.FC<Required<Omit<Props, 'density'>>> = ({ resume, targe
                   <Text style={styles.referenceCompany}>{ref.company}</Text>
                   {ref.contact ? <Text style={styles.referenceLink}>{ref.contact}</Text> : null}
                   {ref.linkedin ? (
-                    <Link src={cleanUrl(ref.linkedin)} style={styles.referenceLink}>
+                    <Link src={goUrl(ref.linkedin, personal.website, referenceDestination(ref.name), targetCompany)} style={styles.referenceLink}>
                       {labels.linkedinProfile}
                     </Link>
                   ) : null}
@@ -382,7 +382,7 @@ const ResumePages: React.FC<Required<Omit<Props, 'density'>>> = ({ resume, targe
           </View>
         </View>
 
-        <PageFooter website={personal.website} />
+        <PageFooter website={personal.website} href={goUrl(personal.website, personal.website, 'home', targetCompany)} />
       </Page>
     </Document>
   );
