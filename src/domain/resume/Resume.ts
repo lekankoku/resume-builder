@@ -99,7 +99,11 @@ export interface Resume {
   references: Reference[];
   crossFunctional: { title: string; bullets: string[] };
   profileOverrides?: { residence: string; nationality: string };
+  hideEducationPeriod?: boolean;
+  hideEmploymentType?: boolean;
 }
+
+export type DisplayOption = 'hideEducationPeriod' | 'hideEmploymentType';
 
 export type ListSection =
   | 'experiences'

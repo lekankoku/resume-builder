@@ -67,6 +67,23 @@ describe('ResumePdf', () => {
     expect(pageCount(pdf)).toBeGreaterThanOrEqual(1);
   });
 
+  it('leaves out education dates and employment types only when they are switched off', async () => {
+    const base = aResume({ personal: { ...aResume().personal, photoUrl: '' } });
+    const withoutDetails: Resume = { ...base, education: base.education.map((edu) => ({ ...edu, period: '' })) };
+    const withDetails: Resume = {
+      ...base,
+      education: base.education.map((edu) => ({ ...edu, period: 'October 2018 – November 2022' })),
+      experiences: base.experiences.map((exp) => ({ ...exp, employmentType: 'Full-time' })),
+    };
+    const hidden = { hideEducationPeriod: true, hideEmploymentType: true };
+
+    const expected = await renderResume({ ...withoutDetails, ...hidden });
+
+    expect((await renderResume({ ...withDetails, ...hidden })).equals(expected)).toBe(true);
+    expect((await renderResume({ ...withDetails, hideEducationPeriod: true })).equals(expected)).toBe(false);
+    expect((await renderResume({ ...withDetails, hideEmploymentType: true })).equals(expected)).toBe(false);
+  });
+
   it('renders without optional collections', async () => {
     const resume = aResume({
       personal: { ...aResume().personal, photoUrl: '' },

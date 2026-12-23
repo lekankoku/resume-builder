@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ResumeRepository } from '../../application/ports/repositories';
 import { Notify } from '../shell/Toast';
-import { BulletSection, Layout, ListSection, ListSectionItem, PersonalInfo, Position, Resume } from '../../domain/resume/Resume';
+import { BulletSection, DisplayOption, Layout, ListSection, ListSectionItem, PersonalInfo, Position, Resume } from '../../domain/resume/Resume';
 import {
   addBullet,
   addCrossFunctionalBullet,
@@ -17,6 +17,7 @@ import {
   updateBullet,
   updateCrossFunctionalBullet,
   updateCrossFunctionalTitle,
+  updateDisplayOption,
   updateEarlierPosition,
   updateItemField,
   updateLayout,
@@ -37,6 +38,7 @@ export const createResumeActions = (setResume: (change: (resume: Resume) => Resu
     setResume((r) => removeBullet(r, section, index, bulletIndex)),
   moveBullet: (section: BulletSection, index: number, from: number, to: number) => setResume((r) => moveBullet(r, section, index, from, to)),
   updateLayout: (layout: Layout) => setResume((r) => updateLayout(r, layout)),
+  updateDisplayOption: (option: DisplayOption, hidden: boolean) => setResume((r) => updateDisplayOption(r, option, hidden)),
   addEarlierPosition: (index: number) => setResume((r) => addEarlierPosition(r, index)),
   updateEarlierPosition: (index: number, positionIndex: number, field: keyof Position, value: string) =>
     setResume((r) => updateEarlierPosition(r, index, positionIndex, field, value)),

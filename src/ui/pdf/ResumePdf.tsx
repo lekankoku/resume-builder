@@ -210,7 +210,7 @@ const ResumePages: React.FC<Required<Omit<Props, 'density'>>> = ({ resume, targe
               <Text style={styles.company}>
                 {exp.company}
                 {exp.location ? <Text style={styles.location}>{`  |  ${exp.location}`}</Text> : null}
-                {exp.employmentType ? <Text style={styles.location}>{`  |  ${localizeValue(exp.employmentType, language)}`}</Text> : null}
+                {exp.employmentType && !resume.hideEmploymentType ? <Text style={styles.location}>{`  |  ${localizeValue(exp.employmentType, language)}`}</Text> : null}
               </Text>
               {exp.earlierPositions.map((position, pi) => (
                 <View key={pi} style={styles.row}>
@@ -282,7 +282,7 @@ const ResumePages: React.FC<Required<Omit<Props, 'density'>>> = ({ resume, targe
                 <Text style={[styles.company, { color: colors.accent, marginBottom: 0 }]}>{edu.institution}</Text>
               </View>
               <View>
-                <Text style={[styles.period, { textAlign: 'right' }]}>{period(edu.period)}</Text>
+                {resume.hideEducationPeriod ? null : <Text style={[styles.period, { textAlign: 'right' }]}>{period(edu.period)}</Text>}
                 <Text style={[styles.location, { textAlign: 'right' }]}>{edu.location}</Text>
               </View>
             </View>

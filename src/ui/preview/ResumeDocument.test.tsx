@@ -63,6 +63,21 @@ describe('ResumeDocument', () => {
     expect(screen.queryByRole('heading', { name: 'Leadership' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'LinkedIn Profile' })).toBeNull();
   });
+
+  it('hides the education dates and employment types when they are switched off', () => {
+    // Given
+    const resume = aResume({ hideEducationPeriod: true, hideEmploymentType: true });
+    resume.experiences[0].employmentType = 'Full-time';
+
+    // When
+    render(<ResumeDocument resume={resume} />);
+
+    // Then
+    expect(screen.queryByText(resume.education[0].period)).toBeNull();
+    expect(screen.queryByText('Full-time')).toBeNull();
+    expect(screen.getByText(resume.education[0].location)).toBeVisible();
+    expect(screen.getByText(resume.experiences[0].period)).toBeVisible();
+  });
 });
 
 describe('ResumeDocument in German', () => {

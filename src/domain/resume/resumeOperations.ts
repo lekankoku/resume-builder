@@ -1,5 +1,6 @@
 import {
   BulletSection,
+  DisplayOption,
   Education,
   Experience,
   Layout,
@@ -78,6 +79,8 @@ export const moveBullet = (resume: Resume, section: BulletSection, index: number
 
 export const updateLayout = (resume: Resume, layout: Layout): Resume => ({ ...resume, layout });
 
+export const updateDisplayOption = (resume: Resume, option: DisplayOption, hidden: boolean): Resume => ({ ...resume, [option]: hidden });
+
 export const addEarlierPosition = (resume: Resume, index: number): Resume =>
   withEarlierPositions(resume, index, (positions) => [...positions, { role: '', period: '' }]);
 
@@ -142,6 +145,8 @@ export const withResumeDefaults = (resume: StoredResume): Resume => ({
 });
 
 export const mergeImportedResume = (current: Resume, imported: Resume): Resume => ({
+  hideEducationPeriod: current.hideEducationPeriod,
+  hideEmploymentType: current.hideEmploymentType,
   ...imported,
   personal: {
     ...current.personal,

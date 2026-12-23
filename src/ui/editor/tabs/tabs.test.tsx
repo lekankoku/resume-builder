@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Resume } from '../../../domain/resume/Resume';
 import { aResume } from '../../../testing/resumeFixture';
 import { createResumeActions, ResumeActions } from '../../hooks/useResume';
+import EducationTab from './EducationTab';
 import ExperienceTab from './ExperienceTab';
 import IdentityTab from './IdentityTab';
 import LeadershipTab from './LeadershipTab';
@@ -125,6 +126,50 @@ describe('editor tabs', () => {
       expect(screen.queryByRole('button', { name: 'Add Experience' })).toBeNull();
       expect(screen.queryByRole('button', { name: /Remove Experience/ })).toBeNull();
       expect(screen.getByRole('link', { name: 'Settings → Experience' })).toHaveAttribute('href', '/settings/experience');
+    });
+
+    it('switches the employment type off and on again', async () => {
+      // Given
+      const user = userEvent.setup();
+      const { latest } = renderTab(ExperienceTab, aResume());
+      const checkbox = screen.getByRole('checkbox', { name: 'Show employment type (full-time, part-time) in this CV' });
+      expect(checkbox).toBeChecked();
+
+      // When
+      await user.click(checkbox);
+
+      // Then
+      expect(checkbox).not.toBeChecked();
+      expect(latest().hideEmploymentType).toBe(true);
+
+      // When
+      await user.click(checkbox);
+
+      // Then
+      expect(latest().hideEmploymentType).toBe(false);
+    });
+  });
+
+  describe('EducationTab', () => {
+    it('switches the education dates off and on again', async () => {
+      // Given
+      const user = userEvent.setup();
+      const { latest } = renderTab(EducationTab, aResume());
+      const checkbox = screen.getByRole('checkbox', { name: 'Show education dates in this CV' });
+      expect(checkbox).toBeChecked();
+
+      // When
+      await user.click(checkbox);
+
+      // Then
+      expect(checkbox).not.toBeChecked();
+      expect(latest().hideEducationPeriod).toBe(true);
+
+      // When
+      await user.click(checkbox);
+
+      // Then
+      expect(latest().hideEducationPeriod).toBe(false);
     });
   });
 

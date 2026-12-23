@@ -29,7 +29,7 @@ const ResumeDocument: React.FC<Props> = ({ resume, language = 'en' }: Props) => 
               <span className="text-sm font-bold text-slate-600 uppercase tracking-tight">{exp.company}</span>
               <span className="text-slate-200">|</span>
               <span className="text-[10px] uppercase font-mono text-slate-400 font-bold">{exp.location}</span>
-              {exp.employmentType && (
+              {exp.employmentType && !resume.hideEmploymentType && (
                 <>
                   <span className="text-slate-200">|</span>
                   <span className="text-[10px] uppercase font-mono text-slate-400 font-bold">{localizeValue(exp.employmentType, language)}</span>
@@ -119,7 +119,9 @@ const ResumeDocument: React.FC<Props> = ({ resume, language = 'en' }: Props) => 
                 <p className="text-sm font-bold text-accent uppercase tracking-wide">{edu.institution}</p>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-widest block mb-0.5">{period(edu.period)}</span>
+                {!resume.hideEducationPeriod && (
+                  <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-widest block mb-0.5">{period(edu.period)}</span>
+                )}
                 <span className="text-[10px] text-slate-300 uppercase font-mono font-black">{edu.location}</span>
               </div>
             </div>

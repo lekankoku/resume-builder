@@ -282,6 +282,16 @@ describe('resumeOperations', () => {
       expect(merged.education).toEqual(current.education);
     });
 
+    it('keeps the current display options unless the import sets them', () => {
+      const current = aResume({ hideEducationPeriod: true, hideEmploymentType: true });
+      const imported = aResume({ hideEmploymentType: false });
+
+      const merged = mergeImportedResume(current, imported);
+
+      expect(merged.hideEducationPeriod).toBe(true);
+      expect(merged.hideEmploymentType).toBe(false);
+    });
+
     it('keeps the current title when the import has none', () => {
       const current = aResume();
       const imported = { ...aResume(), personal: undefined } as never;
