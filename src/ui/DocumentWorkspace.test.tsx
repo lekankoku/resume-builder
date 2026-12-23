@@ -10,7 +10,7 @@ import { createCoverLetter } from '../domain/coverLetter/CoverLetter';
 import { rolesFrom } from '../domain/resume/roles';
 import { aResume } from '../testing/resumeFixture';
 import ApplicationPage from './applications/ApplicationPage';
-import { TranslateBanner } from './DocumentWorkspace';
+import { CvTab, TranslateBanner } from './DocumentWorkspace';
 import { ApplicationActions } from './hooks/useApplications';
 import { ToastProvider } from './shell/Toast';
 
@@ -27,7 +27,7 @@ const anApplication = (overrides: Partial<JobApplication> = {}): JobApplication 
   ...overrides,
 });
 
-const renderBanner = (application: JobApplication, translate: AiClient['translate'] = vi.fn()) => {
+const renderBanner = (application: JobApplication, translate: AiClient['translate'] = vi.fn(), path = 'cv') => {
   const latest = { current: application };
   const roles = rolesFrom(application.resume.experiences, uuid);
   const Harness = () => {
@@ -52,13 +52,14 @@ const renderBanner = (application: JobApplication, translate: AiClient['translat
           }
         >
           <Route path="cv" element={<TranslateBanner />} />
+          <Route path="cv/:section" element={<CvTab />} />
         </Route>
       </Routes>
     );
   };
   render(
     <ToastProvider>
-      <MemoryRouter initialEntries={[`/applications/${application.id}/cv`]}>
+      <MemoryRouter initialEntries={[`/applications/${application.id}/${path}`]}>
         <Harness />
       </MemoryRouter>
     </ToastProvider>,
@@ -132,5 +133,29 @@ describe('TranslateBanner', () => {
     // Then
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     expect(latest.current).toBe(application);
+  });
+});
+
+describe('CvTab', () => {
+  it('saves a job title for this application and goes back to the shared one when cleared', async () => {
+    // Given
+    const user = userEvent.setup();
+    const application = anApplication();
+    const sharedRole = application.resume.experiences[0].role;
+    const latest = renderBanner(application, vi.fn(), 'cv/experiences');
+    const customRole = uuid();
+    const [titleField] = screen.getAllByRole('textbox', { name: 'Job title in this CV (optional)' });
+
+    // When
+    await user.type(titleField, customRole);
+
+    // Then
+    expect(latest.current.resume.experiences[0].role).toBe(customRole);
+
+    // When
+    await user.clear(titleField);
+
+    // Then
+    expect(latest.current.resume.experiences[0].role).toBe(sharedRole);
   });
 });

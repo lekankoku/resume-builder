@@ -87,7 +87,7 @@ const ExperienceTab = ({ resume, actions, mode = 'cv' }: Props) =>
           <Link to="/settings/experience" className="text-accent underline">
             Settings → Experience
           </Link>
-          . The highlights belong to this CV.
+          . The highlights and the optional job title belong to this CV.
         </p>
       </div>
       {resume.experiences.map((exp, idx) => (
@@ -101,6 +101,11 @@ const ExperienceTab = ({ resume, actions, mode = 'cv' }: Props) =>
               </p>
             ))}
           </div>
+          <TextField
+            label="Job title in this CV (optional)"
+            value={exp.customRole ?? ''}
+            onChange={(v) => actions.updateItemField('experiences', idx, 'customRole', v)}
+          />
           <BulletList
             label="Highlights"
             addLabel="Add Bullet"

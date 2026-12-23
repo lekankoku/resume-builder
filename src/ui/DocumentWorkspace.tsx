@@ -93,7 +93,7 @@ const useApplicationDocuments = () => {
   const setResume = (resume: Resume) => actions.update(id, (a) => ({ ...a, resume }));
 
   const resumeActions = useMemo(
-    () => createResumeActions((change) => actions.update(id, (a) => ({ ...a, resume: change(applyRoles(a.resume, roles)) }))),
+    () => createResumeActions((change) => actions.update(id, (a) => ({ ...a, resume: applyRoles(change(applyRoles(a.resume, roles)), roles) }))),
     [id, roles],
   );
 

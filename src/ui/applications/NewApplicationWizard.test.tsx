@@ -215,6 +215,29 @@ describe('NewApplicationWizard', () => {
     expect(screen.getByRole('heading', { name: roles[0].role })).toBeVisible();
   });
 
+  it('changes a job title for this application only and goes back to the shared one when cleared', async () => {
+    // Given
+    const user = userEvent.setup();
+    const roles = rolesFrom(aResume().experiences, () => crypto.randomUUID());
+    const customRole = crypto.randomUUID();
+    renderWizard({ draft: aDraft({ stepId: 'review', cvKey: 'new' }), stepId: 'review', roles });
+    await user.click(screen.getByRole('button', { name: 'Experience' }));
+    const [titleField] = screen.getAllByRole('textbox', { name: 'Job title in this CV (optional)' });
+
+    // When
+    await user.type(titleField, customRole);
+
+    // Then
+    expect(screen.getAllByRole('heading', { name: customRole })[0]).toBeVisible();
+    expect(screen.queryByRole('heading', { name: roles[0].role })).toBeNull();
+
+    // When
+    await user.clear(titleField);
+
+    // Then
+    expect(screen.getAllByRole('heading', { name: roles[0].role })[0]).toBeVisible();
+  });
+
   describe('document language', () => {
     it('saves the language picked in the Details step with the draft', async () => {
       // Given

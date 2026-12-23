@@ -10,19 +10,21 @@ export const applyRoles = (resume: Resume, roles: Role[]): Resume => ({
   experiences: roles.map((role) => {
     const entry = entryFor(resume.experiences, role);
     const translation = entry?.translation;
+    const customRole = entry?.customRole;
     return {
       ...role,
-      role: translation?.role || role.role,
+      role: customRole?.trim() || translation?.role || role.role,
       location: translation?.location || role.location,
       earlierPositions: role.earlierPositions.map((position, i) => ({ ...position, role: translation?.earlierRoles[i] || position.role })),
       bullets: entry?.bullets ?? [],
+      ...(customRole ? { customRole } : {}),
       ...(translation ? { translation } : {}),
     };
   }),
 });
 
 export const rolesFrom = (experiences: Experience[], newId: () => string): Role[] =>
-  experiences.map(({ bullets, translation, roleId, ...role }) => ({ ...role, roleId: roleId ?? newId() }));
+  experiences.map(({ bullets, translation, customRole, roleId, ...role }) => ({ ...role, roleId: roleId ?? newId() }));
 
 export const asExperiences = (roles: Role[]): Experience[] => roles.map((role) => ({ ...role, bullets: [] }));
 

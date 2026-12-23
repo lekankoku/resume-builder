@@ -30,6 +30,7 @@ export interface Experience {
   earlierPositions: Position[];
   bullets: string[];
   roleId?: string;
+  customRole?: string;
   translation?: ExperienceTranslation;
 }
 
@@ -39,7 +40,7 @@ export interface ExperienceTranslation {
   earlierRoles: string[];
 }
 
-export type Role = Omit<Experience, 'bullets' | 'roleId' | 'translation'> & { roleId: string };
+export type Role = Omit<Experience, 'bullets' | 'roleId' | 'customRole' | 'translation'> & { roleId: string };
 
 export interface Ability {
   title: string;

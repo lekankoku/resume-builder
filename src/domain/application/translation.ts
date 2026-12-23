@@ -28,6 +28,7 @@ const mapTexts = ({ resume, coverLetter }: TranslatableCv, profile: Profile, tra
           role,
           earlierPositions: exp.earlierPositions.map((position, i) => ({ ...position, role: earlierRoles[i] })),
           bullets: texts(exp.bullets),
+          ...(exp.customRole?.trim() ? { customRole: role } : {}),
           translation: { role, location, earlierRoles },
         };
       }),

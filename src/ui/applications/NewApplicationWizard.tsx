@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FileJson, FilePlus, FileX, Plus, X } from 'lucide-react';
 import { Navigate } from 'react-router';
 import { resumeFromJson } from '../../application/importResumeFromJson';
@@ -105,7 +105,8 @@ const NewApplicationWizard: React.FC<Props> = ({
     load: () => applyRoles(draft?.resume ?? createBlankCv().resume, roles),
     save: () => {},
   }));
-  const { resume, setResume, actions } = useResume(resumeRepository);
+  const { resume: editedResume, setResume, actions } = useResume(resumeRepository);
+  const resume = useMemo(() => applyRoles(editedResume, roles), [editedResume, roles]);
   const notify = useToast();
   const [coverLetter, setCoverLetter] = useState<CoverLetter>(() => draft?.coverLetter ?? createBlankCv().coverLetter);
   const [suggestions, setSuggestions] = useState<SuggestionSet | null>(draft?.suggestions ?? null);

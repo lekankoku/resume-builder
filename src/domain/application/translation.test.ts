@@ -124,6 +124,25 @@ describe('translation', () => {
       expect(experience.company).toBe(roles[0].company);
     });
 
+    it("translates this CV's own job title", () => {
+      // Given
+      const cv = aCv();
+      const profile = aProfile();
+      const roles = rolesFrom(cv.resume.experiences, uuid);
+      const customRole = uuid();
+      const experiences = cv.resume.experiences.map((exp, i) => (i === 0 ? { ...exp, customRole } : exp));
+      const source = { ...cv, resume: applyRoles({ ...cv.resume, experiences }, roles) };
+
+      // When
+      const translated = applyTranslation(source, profile, translatedAll(translatableTexts(source, profile)));
+
+      // Then
+      const [experience, untouchedExperience] = applyRoles(translated.resume, roles).experiences;
+      expect(experience.role).toBe(`DE ${customRole}`);
+      expect(experience.customRole).toBe(`DE ${customRole}`);
+      expect(untouchedExperience.customRole).toBeUndefined();
+    });
+
     it('keeps the translated residence and nationality for this CV instead of the profile', () => {
       // Given
       const cv = aCv();

@@ -76,6 +76,33 @@ describe('roles', () => {
       expect(experience.company).toBe(role.company);
     });
 
+    it("shows this CV's own job title instead of the shared and translated ones", () => {
+      // Given
+      const role = aRole();
+      const customRole = uuid();
+      const translation = { role: uuid(), location: uuid(), earlierRoles: [] };
+      const resume = { ...aResume(), experiences: [{ ...role, bullets: [], translation, customRole }] };
+
+      // When
+      const [experience] = applyRoles(resume, [role]).experiences;
+
+      // Then
+      expect(experience.role).toBe(customRole);
+      expect(experience.customRole).toBe(customRole);
+    });
+
+    it('goes back to the shared job title when the one for this CV is blank', () => {
+      // Given
+      const role = aRole();
+      const resume = { ...aResume(), experiences: [{ ...role, role: uuid(), bullets: [], customRole: ' ' }] };
+
+      // When
+      const [experience] = applyRoles(resume, [role]).experiences;
+
+      // Then
+      expect(experience.role).toBe(role.role);
+    });
+
     it('gives the same CV when applied twice', () => {
       // Given
       const roles = [aRole(), aRole()];
