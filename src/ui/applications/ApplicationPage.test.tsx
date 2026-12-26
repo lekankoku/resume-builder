@@ -86,7 +86,7 @@ describe('ApplicationPage without a CV', () => {
 
     // Then
     expect(within(screen.getByLabelText('Start from')).getAllByRole('option')).toHaveLength(2);
-    expect(actions.attachCv).toHaveBeenCalledWith(application.id, { resume: source.resume, coverLetter: source.coverLetter });
+    expect(actions.attachCv).toHaveBeenCalledWith(application.id, { resume: { ...source.resume, hideEmploymentType: true, hideEducationPeriod: true }, coverLetter: source.coverLetter });
   });
 
   it('adds an empty CV by default', async () => {
@@ -99,7 +99,7 @@ describe('ApplicationPage without a CV', () => {
     await user.click(screen.getByRole('button', { name: /Add CV/ }));
 
     // Then
-    expect(actions.attachCv).toHaveBeenCalledWith(application.id, expect.objectContaining({ resume: createBlankCv().resume }));
+    expect(actions.attachCv).toHaveBeenCalledWith(application.id, expect.objectContaining({ resume: { ...createBlankCv().resume, hideEmploymentType: true, hideEducationPeriod: true } }));
   });
 
   it('shows the CV editor once the application has a CV', () => {

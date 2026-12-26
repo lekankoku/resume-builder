@@ -13,6 +13,7 @@ import {
   createBlankCv,
   JobApplication,
   detailErrors,
+  newCvDisplayOptions,
   validateDetails,
 } from '../../domain/application/JobApplication';
 import { CoverLetter, updateCoverLetterField } from '../../domain/coverLetter/CoverLetter';
@@ -20,7 +21,7 @@ import { LANGUAGE_NAMES } from '../../domain/resume/documentLanguage';
 import { Profile, Resume, Role } from '../../domain/resume/Resume';
 import { applyProfile } from '../../domain/resume/resumeOperations';
 import { applyRoles } from '../../domain/resume/roles';
-import { EditorSection, TABS } from '../editor/EditorView';
+import { CvDisplayOptions, EditorSection, TABS } from '../editor/EditorView';
 import { useCvFit } from '../hooks/useCvFit';
 import { ResumeActions, useResume, withRemovalUndo } from '../hooks/useResume';
 import CoverLetterDocument from '../preview/CoverLetterDocument';
@@ -182,7 +183,8 @@ const NewApplicationWizard: React.FC<Props> = ({
   const startDraft = () => {
     if (chosenKey === cvKey) return;
     const cv = cvStart === 'reuse' && sourceApplication ? sourceApplication : createBlankCv();
-    setResume(applyRoles(cvStart === 'json' ? resumeFromJson(jsonInput) : structuredClone(cv.resume), roles));
+    const sourceResume = cvStart === 'json' ? resumeFromJson(jsonInput) : structuredClone(cv.resume);
+    setResume(applyRoles({ ...sourceResume, ...newCvDisplayOptions }, roles));
     setCoverLetter(structuredClone(cv.coverLetter));
     setSuggestions(null);
     setCvKey(chosenKey);
@@ -454,6 +456,7 @@ const ReviewStep: React.FC<{
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
       <div className="space-y-3 min-w-0">
+        <CvDisplayOptions resume={resume} actions={actions} />
         <p className="text-sm text-slate-600">Open any section to change it. You can keep editing after the application is created.</p>
         {CV_SECTIONS.map((section) => {
           const isOpen = open === section.id;

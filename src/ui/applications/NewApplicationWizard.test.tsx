@@ -89,6 +89,22 @@ describe('NewApplicationWizard', () => {
     expect(screen.queryByRole('radio', { name: /Generate from job bank/ })).toBeNull();
   });
 
+  it('starts a copied CV with employment type and education dates switched off', async () => {
+    const user = userEvent.setup();
+    const source = createApplication(aDraft().details, {
+      resume: aResume({ hideEmploymentType: false, hideEducationPeriod: false }),
+      coverLetter: createBlankCv().coverLetter,
+    }, 'Applied', new Date(), crypto.randomUUID());
+    const draft = aDraft({ cvStart: 'reuse', sourceId: source.id });
+    const { onSaveDraft } = renderWizard({ applications: [source], draft });
+
+    await user.click(screen.getByRole('button', { name: /Next/ }));
+
+    expect(onSaveDraft).toHaveBeenLastCalledWith(expect.objectContaining({
+      resume: expect.objectContaining({ hideEmploymentType: true, hideEducationPeriod: true }),
+    }));
+  });
+
   it('gets AI suggestions for the CV in the Review step and applies an accepted one to the draft', async () => {
     // Given
     const user = userEvent.setup();
@@ -136,12 +152,13 @@ describe('NewApplicationWizard', () => {
     expect(onCreate).toHaveBeenCalledWith(draft.details, expect.objectContaining({ suggestions }), draft.id);
   });
 
-  it('lets you move on from Review and create from Confirm without ticking anything', () => {
+  it('shows both display options on entering Review and lets you continue without changing them', () => {
     // Given / When
     renderWizard({ draft: aDraft({ stepId: 'review', cvKey: 'new' }), stepId: 'review' });
 
     // Then
-    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.getByRole('checkbox', { name: /Show employment type/ })).toBeVisible();
+    expect(screen.getByRole('checkbox', { name: /Show education dates/ })).toBeVisible();
     expect(screen.getByRole('button', { name: /Next/ })).toBeEnabled();
   });
 

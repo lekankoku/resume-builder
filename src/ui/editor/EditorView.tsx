@@ -50,6 +50,29 @@ interface Props {
 
 export const CV_EDITOR_SECTIONS = TABS.filter((tab) => tab.id !== 'coverLetter');
 
+export const CvDisplayOptions = ({ resume, actions }: Pick<Props, 'resume' | 'actions'>) => (
+  <div role="group" aria-label="CV display options" className="grid gap-2 sm:grid-cols-2">
+    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-blue-300 bg-blue-50 p-4 font-semibold text-slate-900">
+      <input
+        type="checkbox"
+        className="h-5 w-5 shrink-0 accent-accent focus-visible:outline-accent"
+        checked={!resume.hideEmploymentType}
+        onChange={(e) => actions.updateDisplayOption('hideEmploymentType', !e.target.checked)}
+      />
+      Show employment type (full-time, part-time) in this CV
+    </label>
+    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-blue-300 bg-blue-50 p-4 font-semibold text-slate-900">
+      <input
+        type="checkbox"
+        className="h-5 w-5 shrink-0 accent-accent focus-visible:outline-accent"
+        checked={!resume.hideEducationPeriod}
+        onChange={(e) => actions.updateDisplayOption('hideEducationPeriod', !e.target.checked)}
+      />
+      Show education dates in this CV
+    </label>
+  </div>
+);
+
 const EditorView: React.FC<Props> = ({
   resume,
   actions,

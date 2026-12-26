@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronLeft, Eye, GitCompare, History, Plus, Printer, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { Link, Navigate, NavLink, Outlet, useMatch, useNavigate, useOutletContext, useParams } from 'react-router';
 import { AiClient } from '../../application/ports/repositories';
-import { createBlankCv, CvSource, detailErrors, isWebUrl, JobApplication } from '../../domain/application/JobApplication';
+import { createBlankCv, CvSource, detailErrors, isWebUrl, JobApplication, newCvDisplayOptions } from '../../domain/application/JobApplication';
 import { RememberedAnswer } from '../../domain/candidate/CandidateFacts';
 import { compareCv } from '../../domain/resume/cvDiff';
 import { resumeDocumentTitle } from '../../domain/resume/documentTitle';
@@ -135,7 +135,10 @@ const AddCvPanel: React.FC<{ sources: JobApplication[]; onAdd: (source: CvSource
         </select>
       </div>
       <button
-        onClick={() => onAdd(source ? { resume: source.resume, coverLetter: source.coverLetter } : createBlankCv())}
+        onClick={() => {
+          const cv = source ?? createBlankCv();
+          onAdd({ resume: { ...cv.resume, ...newCvDisplayOptions }, coverLetter: cv.coverLetter });
+        }}
         className={primaryButtonClass}
       >
         Add CV <Plus size={14} />

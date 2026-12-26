@@ -67,6 +67,25 @@ const renderBanner = (application: JobApplication, translate: AiClient['translat
   return latest;
 };
 
+describe('CV display options', () => {
+  it('changes both display options from the Identity section', async () => {
+    const user = userEvent.setup();
+    const latest = renderBanner(anApplication(), undefined, 'cv/personal');
+    const employmentCheckbox = screen.getByRole('checkbox', { name: /Show employment type/ });
+    const educationCheckbox = screen.getByRole('checkbox', { name: /Show education dates/ });
+
+    await user.click(employmentCheckbox);
+    await user.click(educationCheckbox);
+
+    expect(latest.current.resume).toMatchObject({ hideEmploymentType: true, hideEducationPeriod: true });
+
+    await user.click(employmentCheckbox);
+    await user.click(educationCheckbox);
+
+    expect(latest.current.resume).toMatchObject({ hideEmploymentType: false, hideEducationPeriod: false });
+  });
+});
+
 describe('TranslateBanner', () => {
   it('offers German on an English application, without the notice', () => {
     // Given / When

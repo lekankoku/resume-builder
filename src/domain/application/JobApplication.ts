@@ -58,6 +58,8 @@ export const withApplicationDefaults = (application: JobApplication): JobApplica
   })),
 });
 
+export const newCvDisplayOptions = { hideEmploymentType: true, hideEducationPeriod: true };
+
 export const createBlankCv = (): CvSource => ({
   resume: {
     personal: {

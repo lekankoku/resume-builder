@@ -9,7 +9,7 @@ import { applyRoles } from '../domain/resume/roles';
 import { useApplicationContext } from './applications/ApplicationPage';
 import { buttonClass, primaryButtonClass } from './applications/ApplicationsView';
 import { PreviewWithSuggestions, SuggestionScope } from './applications/SuggestionsPanel';
-import EditorView, { CV_EDITOR_SECTIONS, EditorSection } from './editor/EditorView';
+import EditorView, { CV_EDITOR_SECTIONS, CvDisplayOptions, EditorSection } from './editor/EditorView';
 import { createResumeActions, withRemovalUndo } from './hooks/useResume';
 import { useCvFit } from './hooks/useCvFit';
 import { useJsonSource } from './hooks/useJsonSource';
@@ -119,6 +119,7 @@ export const CvTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <CvDisplayOptions resume={resume} actions={resumeActions} />
       <TranslateBanner />
       <EditorView
         resume={resume}
